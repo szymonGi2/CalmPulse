@@ -1,0 +1,119 @@
+package com.example.calmpulse
+
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
+import com.example.calmpulse.model.NoiseLevel
+import com.example.calmpulse.ui.theme.CalmPulseTheme
+import com.example.calmpulse.ui.views.HomeContent
+import com.example.calmpulse.viewmodel.CalmPulseUiState
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class HomeScreenUiTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private fun setHome(
+        state: CalmPulseUiState = CalmPulseUiState(),
+        onCalmMeDown: () -> Unit = {},
+        onToggleListening: () -> Unit = {},
+    ) = rule.setContent {
+        CalmPulseTheme { HomeContent(state, onCalmMeDown, onToggleListening) }
+    }
+
+    @Test
+    fun showsTitleStatusAndPrimaryAction() {
+        setHome()
+        rule.onNodeWithText("CalmPulse").assertIsDisplayed()
+        rule.onNodeWithText("Calm Environment").assertIsDisplayed()
+        rule.onNodeWithText("Sound: Low").assertIsDisplayed()
+        rule.onNodeWithText("Calm Me Down Now").assertIsDisplayed()
+    }
+
+    @Test
+    fun everyNoiseLevelShowsItsOwnTitleAndSoundLabel() {
+        var state by mutableStateOf(CalmPulseUiState())
+        rule.setContent { CalmPulseTheme { HomeContent(state) } }
+
+        NoiseLevel.entries.forEach { level ->
+            state = CalmPulseUiState(noiseLevel = level)
+            rule.waitForIdle()
+            rule.onNodeWithText(level.title).assertIsDisplayed()
+            rule.onNodeWithText("Sound: ${level.soundLabel}").assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun rapidlyChangingLevels_doesNotCrashAndEndsInTheLastLevel() {
+        var state by mutableStateOf(CalmPulseUiState())
+        rule.setContent { CalmPulseTheme { HomeContent(state) } }
+
+        repeat(40) { i ->
+            state = CalmPulseUiState(noiseLevel = NoiseLevel.entries[i % NoiseLevel.entries.size])
+            rule.mainClock.advanceTimeBy(37) // changes faster than the 1.8 s transitions
+        }
+        state = CalmPulseUiState(noiseLevel = NoiseLevel.LOUD)
+        rule.waitForIdle()
+        rule.onNodeWithText(NoiseLevel.LOUD.title).assertIsDisplayed()
+    }
+
+    @Test
+    fun screenShowsNoTechnicalNumbers() {
+        // UX rule: no charts and no needless numbers - the level is communicated with words and color only.
+        var state by mutableStateOf(CalmPulseUiState())
+        rule.setContent { CalmPulseTheme { HomeContent(state) } }
+        NoiseLevel.entries.forEach { level ->
+            state = CalmPulseUiState(noiseLevel = level)
+            rule.waitForIdle()
+            rule.onAllNodesWithText("dB", substring = true).assertCountEquals(0)
+            rule.onAllNodesWithText("0", substring = true).assertCountEquals(0)
+        }
+    }
+
+    @Test
+    fun calmMeDownButton_callsTheCallback_everyTime() {
+        var clicks = 0
+        setHome(onCalmMeDown = { clicks++ })
+        rule.onNodeWithText("Calm Me Down Now").performClick()
+        rule.onNodeWithText("Calm Me Down Now").performClick()
+        assertEquals(2, clicks)
+    }
+
+    @Test
+    fun muteButton_showsMutedWhenNotListening_andListeningWhenListening() {
+        var state by mutableStateOf(CalmPulseUiState(isListening = false))
+        rule.setContent { CalmPulseTheme { HomeContent(state) } }
+
+        rule.onNodeWithContentDescription("Muted - tap to listen").assertIsDisplayed()
+
+        state = CalmPulseUiState(isListening = true)
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Listening - tap to mute").assertIsDisplayed()
+        rule.onAllNodesWithText("Muted", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun muteButton_callsToggle() {
+        var toggles = 0
+        setHome(onToggleListening = { toggles++ })
+        rule.onNodeWithContentDescription("Muted - tap to listen").performClick()
+        assertEquals(1, toggles)
+    }
+
+    @Test
+    fun primaryAction_hasAComfortableTouchTarget() {
+        setHome()
+        rule.onNodeWithText("Calm Me Down Now").assertHeightIsAtLeast(48.dp)
+    }
+}

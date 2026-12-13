@@ -53,4 +53,52 @@ class NoiseLevelTest {
         assertEquals(true, NoiseLevel.LOUD.isLoud)
         assertEquals(true, NoiseLevel.VERY_LOUD.isLoud)
     }
+
+    // --- robustness: values that should never happen, but must not crash the app ---
+
+    @Test
+    fun fromDb_negativeValue_doesNotCrash() {
+        assertEquals(NoiseLevel.QUIET, NoiseLevel.fromDb(-1f))
+        assertEquals(NoiseLevel.QUIET, NoiseLevel.fromDb(-120f))
+    }
+
+    @Test
+    fun fromDb_nanAndInfinity_doNotCrash() {
+        assertEquals(NoiseLevel.QUIET, NoiseLevel.fromDb(Float.NaN))
+        assertEquals(NoiseLevel.QUIET, NoiseLevel.fromDb(Float.NEGATIVE_INFINITY))
+        assertEquals(NoiseLevel.VERY_LOUD, NoiseLevel.fromDb(Float.POSITIVE_INFINITY))
+    }
+
+    @Test
+    fun resolve_nanAndNegative_doNotCrashAndKeepOrLowerLevel() {
+        assertEquals(NoiseLevel.LOUD, NoiseLevel.resolve(Float.NaN, NoiseLevel.LOUD))
+        assertEquals(NoiseLevel.QUIET, NoiseLevel.resolve(-50f, NoiseLevel.CALM))
+    }
+
+    @Test
+    fun resolve_neverMovesMoreThanTheMeasurementJustifies() {
+        // From every level, for every measurement: the result is either the current level or the measured one.
+        NoiseLevel.entries.forEach { current ->
+            for (db in -10..130) {
+                val result = NoiseLevel.resolve(db.toFloat(), current)
+                val measured = NoiseLevel.fromDb(db.toFloat())
+                assert(result == current || result == measured) { "db=$db current=$current result=$result" }
+            }
+        }
+    }
+
+    @Test
+    fun resolve_noFlickerWhenNoiseHoversAroundABoundary() {
+        // Noise jittering +-2 dB around the LOUD boundary must not make the level change back and forth.
+        var level = NoiseLevel.MODERATE
+        var changes = 0
+        val boundary = NoiseLevel.LOUD.minDb
+        repeat(200) { i ->
+            val db = boundary + if (i % 2 == 0) 2f else -2f
+            val next = NoiseLevel.resolve(db, level)
+            if (next != level) changes++
+            level = next
+        }
+        assertEquals(0, changes)
+    }
 }

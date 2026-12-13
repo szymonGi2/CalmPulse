@@ -30,12 +30,17 @@ object NoiseMonitor {
     /** Weight of the newest measurement (chunks come every ~100 ms, so ~0.5 s time constant). */
     private const val SMOOTHING = 0.2f
 
-    /** Starts measuring in [scope]. Does nothing when already running. Needs the `RECORD_AUDIO` permission. */
+    /**
+     * Starts measuring in [scope]. Does nothing when already running. Needs the `RECORD_AUDIO` permission.
+     * [onFinished] is called when the measurement ends *by itself* (e.g. the microphone is unavailable) - not when
+     * it is ended with [stop].
+     */
     @Synchronized
-    fun start(scope: CoroutineScope) {
+    fun start(scope: CoroutineScope, onFinished: () -> Unit = {}) {
         if (job?.isActive == true) return
 
         val newJob = scope.launch {
+            var endedByItself = false
             try {
                 var smoothedDb: Float? = null
                 soundMeter.measure()
@@ -53,8 +58,10 @@ object NoiseMonitor {
                     if (job === coroutineContext[Job]) {
                         job = null
                         _isListening.value = false
+                        endedByItself = true
                     }
                 }
+                if (endedByItself) onFinished()
             }
         }
         job = newJob

@@ -29,6 +29,12 @@
   - [ ] Przełącznik „działaj w tle” w UI i zapis w DataStore
   - [ ] Test w tle na prawdziwym urządzeniu (Android 12+, 14+)
 
+## Testy
+- [x] Jednostkowe (JVM, 40): `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
+- [x] Instrumentalne / UI (Compose, 25): `HomeScreenUiTest`, `CalmDownScreenUiTest`, `NavigationUiTest` (w tym regresja białego ekranu), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest`
+- [ ] Testy na prawdziwym telefonie i w tle (Doze, oszczędzanie baterii), kalibracja dB względem miernika
+- Uruchamianie: `./gradlew :app:testDebugUnitTest`; UI: `ANDROID_SERIAL=<emulator> ./gradlew :app:connectedDebugAndroidTest` (ustaw serial, żeby nie dotykać telefonu — po testach aplikacja jest odinstalowywana)
+
 ## Zrobione
 - [x] Dokumentacja startowa: `CLAUDE.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`
 - [x] Skille projektu w `docs/skills/` (`sensory-logic.md`, `autism-ux-guidelines.md`)

@@ -51,26 +51,31 @@ class SoundMeter {
             while (true) {
                 currentCoroutineContext().ensureActive()
                 val read = recorder.read(buffer, 0, buffer.size)
-                if (read > 0) emit(toDb(buffer, read))
+                if (read > 0) emit(computeDb(buffer, read))
             }
         } finally {
             recorder.release()
         }
     }.flowOn(Dispatchers.IO)
 
-    /** RMS of the chunk converted to dB: dBFS (<= 0) shifted by [CALIBRATION_OFFSET_DB] to approximate dB SPL. */
-    private fun toDb(samples: ShortArray, count: Int): Float {
-        var sumSquares = 0.0
-        for (i in 0 until count) {
-            val s = samples[i].toDouble()
-            sumSquares += s * s
-        }
-        val rms = sqrt(sumSquares / count).coerceAtLeast(1.0) // avoid log10(0)
-        val dbFs = 20.0 * log10(rms / FULL_SCALE)
-        return (dbFs + CALIBRATION_OFFSET_DB).toFloat().coerceIn(MIN_DB, MAX_DB)
-    }
-
     companion object {
+        /**
+         * RMS of the first [count] samples converted to dB: dBFS (<= 0) shifted by [CALIBRATION_OFFSET_DB] to
+         * approximate dB SPL, limited to [MIN_DB]..[MAX_DB]. An empty chunk gives [MIN_DB].
+         */
+        internal fun computeDb(samples: ShortArray, count: Int): Float {
+            val n = count.coerceIn(0, samples.size)
+            if (n == 0) return MIN_DB
+            var sumSquares = 0.0
+            for (i in 0 until n) {
+                val s = samples[i].toDouble()
+                sumSquares += s * s
+            }
+            val rms = sqrt(sumSquares / n).coerceAtLeast(1.0) // avoid log10(0)
+            val dbFs = 20.0 * log10(rms / FULL_SCALE)
+            return (dbFs + CALIBRATION_OFFSET_DB).toFloat().coerceIn(MIN_DB, MAX_DB)
+        }
+
         private const val SAMPLE_RATE = 44_100
         private const val CHANNEL_CONFIG = AudioFormat.CHANNEL_IN_MONO
         private const val AUDIO_FORMAT = AudioFormat.ENCODING_PCM_16BIT
@@ -84,7 +89,7 @@ class SoundMeter {
          */
         const val CALIBRATION_OFFSET_DB = 90f
 
-        private const val MIN_DB = 0f
-        private const val MAX_DB = 120f
+        internal const val MIN_DB = 0f
+        internal const val MAX_DB = 120f
     }
 }

@@ -1,10 +1,12 @@
 package com.example.calmpulse.service
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.os.IBinder
 import android.os.SystemClock
@@ -39,6 +41,8 @@ class NoiseMonitorService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
+    // InlinedApi: the constant (API 30) is inlined at compile time; ServiceCompat ignores the type below API 29.
+    @SuppressLint("InlinedApi")
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
             stopSelf()
@@ -59,7 +63,8 @@ class NoiseMonitorService : Service() {
             return START_NOT_STICKY
         }
 
-        NoiseMonitor.start(scope)
+        // If the measurement ends by itself (e.g. no microphone), do not keep a useless notification around.
+        NoiseMonitor.start(scope, onFinished = { stopSelf() })
         watchLoudness()
         // Not sticky: after being killed we must not restart from the background (the microphone would be refused).
         return START_NOT_STICKY
@@ -169,6 +174,11 @@ class NoiseMonitorService : Service() {
 
         /** Starts listening (also in the background). Call from a visible screen, with `RECORD_AUDIO` granted. */
         fun start(context: Context) {
+            // Without the microphone permission the service could not call startForeground() with the microphone
+            // type, and Android would crash the app ("did not call startForeground in time"). So do not start it.
+            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
+                PackageManager.PERMISSION_GRANTED
+            if (!granted) return
             ContextCompat.startForegroundService(context, Intent(context, NoiseMonitorService::class.java))
         }
 

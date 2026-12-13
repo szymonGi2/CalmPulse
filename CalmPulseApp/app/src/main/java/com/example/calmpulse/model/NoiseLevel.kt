@@ -25,8 +25,11 @@ enum class NoiseLevel(
     val isLoud: Boolean get() = ordinal >= LOUD.ordinal
 
     companion object {
-        /** Maps a measured level in dB to the matching [NoiseLevel]. */
-        fun fromDb(db: Float): NoiseLevel = entries.last { db >= it.minDb }
+        /**
+         * Maps a measured level in dB to the matching [NoiseLevel]. Total function: values below the first
+         * threshold (negative) and NaN give [QUIET], so a broken measurement can never crash the app.
+         */
+        fun fromDb(db: Float): NoiseLevel = entries.lastOrNull { db >= it.minDb } ?: QUIET
 
         /**
          * Like [fromDb], but with hysteresis: the level changes only after [db] moves [hysteresisDb] past the
