@@ -23,6 +23,7 @@ Ultra-prosta, jednoekranowa aplikacja offline pomagająca osobom neuroatypowym (
 - `docs/DECISIONS.md` — decyzje architektoniczne (ADR)
 - `docs/PROGRESS.md` — aktualny stan prac / checklista MVP
 - `docs/skills/` — wiedza domenowa projektu
+- `docs/design/figma-reference.md` (+ `figma-reference.png`) — opis i screenshot makiet z Figmy; to referencja, nie kopiujemy 1:1
 
 ## Reguła pracy dla AI
 Po każdej większej zmianie lub wdrożeniu funkcji **automatycznie**:

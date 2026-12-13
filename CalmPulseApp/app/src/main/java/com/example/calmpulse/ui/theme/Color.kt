@@ -95,6 +95,49 @@ val SensoryOrbGradient = listOf(
 /** Soft glow around the sensory orb. */
 val SageHalo = Color(0xFF748B7D)
 
+// Sensory orb colors per noise level. CALM uses the base palette above (SensoryOrbGradient, SageHalo, MutedSage).
+// Louder levels drift from cool blue-grey through sage and olive to warm terracotta/clay - never alarm red.
+
+/** QUIET: cool blue-grey. */
+val QuietOrbGradient = listOf(
+    Color(0xFF44606A),
+    Color(0xFF2F454D),
+    Color(0xFF232F36),
+    Color(0xFF232E34),
+)
+val QuietOrbHalo = Color(0xFF6F8C96)
+val QuietOrbOutline = Color(0xFF8FA9B3)
+
+/** MODERATE: muted olive. */
+val ModerateOrbGradient = listOf(
+    Color(0xFF66644F),
+    Color(0xFF4A4B3C),
+    Color(0xFF34362B),
+    Color(0xFF30332A),
+)
+val ModerateOrbHalo = Color(0xFF8E8B6E)
+val ModerateOrbOutline = Color(0xFFB3AE8A)
+
+/** LOUD: warm terracotta. */
+val LoudOrbGradient = listOf(
+    Color(0xFF7A5B45),
+    Color(0xFF55402F),
+    Color(0xFF3A2D24),
+    Color(0xFF372C24),
+)
+val LoudOrbHalo = Color(0xFFA8805D)
+val LoudOrbOutline = SoftTerracotta
+
+/** VERY_LOUD: deep clay. */
+val VeryLoudOrbGradient = listOf(
+    Color(0xFF855140),
+    Color(0xFF5E3B30),
+    Color(0xFF3F2B25),
+    Color(0xFF3C2A24),
+)
+val VeryLoudOrbHalo = Color(0xFFB07A62)
+val VeryLoudOrbOutline = Color(0xFFCF9A7F)
+
 /** Layered fill behind the breathing cue, outermost to innermost. */
 val BreathingCoreGradient = listOf(
     Color(0xFF466458),
