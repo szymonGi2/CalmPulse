@@ -13,7 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.calmpulse.ui.theme.CalmPulseTheme
-import com.example.calmpulse.ui.views.HomeScreen
+import com.example.calmpulse.ui.navigation.CalmPulseNavHost
 import com.example.calmpulse.viewmodel.CalmPulseViewModel
 
 class MainActivity : ComponentActivity() {
@@ -24,8 +24,15 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             CalmPulseTheme {
-                HomeScreen(viewModel = viewModel)
+                CalmPulseNavHost(viewModel = viewModel)
             }
         }
+    }
+
+    // Listening is started and stopped with the mute button on the Home screen (see HomeScreen). It runs in
+    // NoiseMonitorService; when "run in background" is off, it ends as soon as the app is left.
+    override fun onStop() {
+        super.onStop()
+        if (!viewModel.uiState.value.runInBackground) viewModel.stopListening()
     }
 }

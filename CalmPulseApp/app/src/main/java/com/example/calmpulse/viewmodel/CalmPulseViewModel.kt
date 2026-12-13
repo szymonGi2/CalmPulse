@@ -1,21 +1,52 @@
 package com.example.calmpulse.viewmodel
 
-import androidx.lifecycle.ViewModel
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.calmpulse.model.NoiseLevel
+import com.example.calmpulse.model.NoiseMonitor
+import com.example.calmpulse.service.NoiseMonitorService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 data class CalmPulseUiState(
-    val noiseLevel: NoiseLevel = NoiseLevel.CALM
+    val noiseLevel: NoiseLevel = NoiseLevel.CALM,
+    /** True while the microphone is being measured (the mute button shows the "unmuted" icon). */
+    val isListening: Boolean = false,
+    /** Keep measuring the noise after the app leaves the screen (Foreground Service with a silent notification). */
+    val runInBackground: Boolean = true,
 )
 
-class CalmPulseViewModel: ViewModel() {
+class CalmPulseViewModel(application: Application) : AndroidViewModel(application) {
     private val _uiState = MutableStateFlow(CalmPulseUiState())
     val uiState: StateFlow<CalmPulseUiState> = _uiState.asStateFlow()
 
-    fun ListenToSurroundings(){
+    init {
+        // The measurement itself is done by NoiseMonitorService; the screen only observes the level and state.
+        viewModelScope.launch {
+            NoiseMonitor.noiseLevel.collect { level -> _uiState.update { it.copy(noiseLevel = level) } }
+        }
+        viewModelScope.launch {
+            NoiseMonitor.isListening.collect { listening -> _uiState.update { it.copy(isListening = listening) } }
+        }
+    }
 
+    /** Starts listening. The caller must already hold the `RECORD_AUDIO` permission and be visible to the user. */
+    fun startListening() {
+        NoiseMonitorService.start(getApplication())
+    }
 
+    /** Stops listening and releases the microphone. */
+    fun stopListening() {
+        NoiseMonitorService.stop(getApplication())
+        // Do not wait for the service shutdown to update the UI.
+        NoiseMonitor.stop()
+    }
+
+    fun setRunInBackground(enabled: Boolean) {
+        _uiState.update { it.copy(runInBackground = enabled) }
     }
 }

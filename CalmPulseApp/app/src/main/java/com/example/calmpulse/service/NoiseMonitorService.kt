@@ -1,0 +1,179 @@
+package com.example.calmpulse.service
+
+import android.annotation.SuppressLint
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.IBinder
+import android.os.SystemClock
+import androidx.core.app.NotificationChannelCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import com.example.calmpulse.MainActivity
+import com.example.calmpulse.R
+import com.example.calmpulse.model.LoudAlertPolicy
+import com.example.calmpulse.model.NoiseLevel
+import com.example.calmpulse.model.NoiseMonitor
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+
+/**
+ * Foreground Service that keeps [NoiseMonitor] measuring while the app is in the background.
+ *
+ * Android requires a visible (silent) notification for as long as the microphone is in use. The audio itself is
+ * only analysed in RAM and never recorded (ADR-001, ADR-006).
+ *
+ * Start it from a visible screen only (Android 12+ forbids starting a microphone service from the background).
+ */
+class NoiseMonitorService : Service() {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var alertJob: Job? = null
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        createChannel()
+        try {
+            ServiceCompat.startForeground(
+                this,
+                NOTIFICATION_ID,
+                buildNotification(),
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE
+            )
+        } catch (e: Exception) {
+            // Missing microphone permission or start not allowed (e.g. from the background): give up quietly.
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
+        NoiseMonitor.start(scope)
+        watchLoudness()
+        // Not sticky: after being killed we must not restart from the background (the microphone would be refused).
+        return START_NOT_STICKY
+    }
+
+    /**
+     * Sends ONE gentle notification when the environment becomes loud, and another one only after the environment
+     * has calmed down for [CALM_HOLD_MS] without interruption and then gets loud again (see [LoudAlertPolicy]).
+     */
+    private fun watchLoudness() {
+        if (alertJob?.isActive == true) return
+
+        val policy = LoudAlertPolicy(CALM_HOLD_MS)
+        alertJob = scope.launch {
+            NoiseMonitor.noiseLevel.collect { level ->
+                if (policy.shouldNotify(level, SystemClock.elapsedRealtime())) notifyLoud(level)
+            }
+        }
+    }
+
+    @SuppressLint("MissingPermission") // checked with areNotificationsEnabled(); the permission is optional
+    private fun notifyLoud(level: NoiseLevel) {
+        val manager = NotificationManagerCompat.from(this)
+        if (!manager.areNotificationsEnabled()) return
+
+        // Gentle on purpose (docs/skills/autism-ux-guidelines.md): no sound, only a short soft vibration.
+        manager.createNotificationChannel(
+            NotificationChannelCompat.Builder(ALERT_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
+                .setName("Loud environment")
+                .setDescription("A single, quiet reminder when the noise around you gets loud")
+                .setShowBadge(false)
+                .setSound(null, null)
+                .setVibrationEnabled(true)
+                .setVibrationPattern(longArrayOf(0, 180))
+                .build()
+        )
+
+        val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.unmuted_icon)
+            .setContentTitle("It is getting loud around you")
+            .setContentText("Noise level: ${level.soundLabel.lowercase()}. A quiet break may help.")
+            .setColor(0xFFD4A373.toInt()) // SoftTerracotta
+            .setCategory(NotificationCompat.CATEGORY_STATUS)
+            .setOnlyAlertOnce(true)
+            .setAutoCancel(true)
+            .setSilent(false) // the channel decides: no sound, soft vibration
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+                )
+            )
+            .build()
+        manager.notify(ALERT_NOTIFICATION_ID, notification)
+    }
+
+    override fun onDestroy() {
+        NoiseMonitor.stop()
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun createChannel() {
+        val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
+            .setName("Noise monitoring")
+            .setDescription("Shown while CalmPulse listens to the noise level in the background")
+            .setShowBadge(false)
+            .setSound(null, null)
+            .setVibrationEnabled(false)
+            .build()
+        NotificationManagerCompat.from(this).createNotificationChannel(channel)
+    }
+
+    private fun buildNotification() = NotificationCompat.Builder(this, CHANNEL_ID)
+        .setSmallIcon(R.drawable.unmuted_icon)
+        .setContentTitle("CalmPulse is watching over the noise level")
+        .setContentText("Sound is measured on your phone only and never recorded.")
+        .setOngoing(true)
+        .setSilent(true)
+        .setOnlyAlertOnce(true)
+        .setCategory(NotificationCompat.CATEGORY_SERVICE)
+        .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+        .setContentIntent(
+            PendingIntent.getActivity(
+                this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE
+            )
+        )
+        .addAction(
+            0, "Stop",
+            PendingIntent.getService(
+                this, 1,
+                Intent(this, NoiseMonitorService::class.java).setAction(ACTION_STOP),
+                PendingIntent.FLAG_IMMUTABLE
+            )
+        )
+        .build()
+
+    companion object {
+        private const val CHANNEL_ID = "noise_monitoring"
+        private const val NOTIFICATION_ID = 1
+
+        private const val ALERT_CHANNEL_ID = "loud_environment"
+        private const val ALERT_NOTIFICATION_ID = 2
+
+        /** How long the environment must stay calm (below LOUD) before a new loud episode may notify again. */
+        private const val CALM_HOLD_MS = 30_000L
+        private const val ACTION_STOP = "com.example.calmpulse.action.STOP_MONITORING"
+
+        /** Starts listening (also in the background). Call from a visible screen, with `RECORD_AUDIO` granted. */
+        fun start(context: Context) {
+            ContextCompat.startForegroundService(context, Intent(context, NoiseMonitorService::class.java))
+        }
+
+        fun stop(context: Context) {
+            context.stopService(Intent(context, NoiseMonitorService::class.java))
+        }
+    }
+}

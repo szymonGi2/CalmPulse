@@ -1,0 +1,39 @@
+package com.example.calmpulse.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.example.calmpulse.ui.views.CalmDownScreen
+import com.example.calmpulse.ui.views.HomeScreen
+import com.example.calmpulse.viewmodel.CalmPulseViewModel
+
+/** Routes of the app: the main screen and the quiet mode screen (no bottom navigation, see ADR-003). */
+object Routes {
+    const val HOME = "home"
+    const val CALM_DOWN = "calm_down"
+}
+
+@Composable
+fun CalmPulseNavHost(
+    viewModel: CalmPulseViewModel,
+    navController: NavHostController = rememberNavController(),
+) {
+    NavHost(navController = navController, startDestination = Routes.HOME) {
+        composable(Routes.HOME) {
+            HomeScreen(
+                viewModel = viewModel,
+                // launchSingleTop: a double tap must not stack two quiet mode screens.
+                onCalmMeDown = {
+                    navController.navigate(Routes.CALM_DOWN) { launchSingleTop = true }
+                }
+            )
+        }
+        composable(Routes.CALM_DOWN) {
+            // Pop *to Home* instead of "pop one screen": repeated taps then do nothing once we are on Home,
+            // so the back stack can never become empty (which left a blank window).
+            CalmDownScreen(onBack = { navController.popBackStack(Routes.HOME, inclusive = false) })
+        }
+    }
+}
