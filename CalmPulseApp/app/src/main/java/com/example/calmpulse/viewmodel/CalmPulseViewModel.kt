@@ -73,16 +73,47 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
         if (_uiState.value.isBreathing){
             timerJob = viewModelScope.launch {
                 for (time in startSeconds downTo 1){
-                    _uiState.update { it.copy(secondsLeft = time, isFinishedCounting = false) }
+                    _uiState.update { it.copy(secondsLeft = time, isFinishedCounting = false, circleString = time.toString()) }
                     delay(1000.milliseconds)
-
                 }
 
                 _uiState.update { it.copy(secondsLeft = 0, isFinishedCounting = true, circleString = "0") }
             }
 
-            if (_uiState.value.isFinishedCounting){}
+            if (_uiState.value.isFinishedCounting){
+
+                for (i in 1..4){
+                    timerJob?.cancel()
+                    timerJob = viewModelScope.launch {
+                        for (time in _uiState.value.breatheOutDuration downTo 1){
+                            _uiState.update { it.copy(breatheOutDuration = time, circleString = "Breathe in... ${_uiState.value.breatheOutDuration}") }
+                        }
+
+                        _uiState.update { it.copy(breatheOutDuration = 4) }
+                    }
+
+                    timerJob?.cancel()
+                    timerJob = viewModelScope.launch {
+                        for (time in _uiState.value.breatheOutDuration downTo 1){
+                            _uiState.update { it.copy(breatheOutDuration = time, circleString = "Hold... ${_uiState.value.breatheOutDuration}") }
+                        }
+                        _uiState.update { it.copy(breatheOutDuration = 4) }
+                    }
+
+                    timerJob?.cancel()
+                    timerJob = viewModelScope.launch {
+                        for (time in _uiState.value.breatheOutDuration downTo 1){
+                            _uiState.update { it.copy(breatheOutDuration = time, circleString = "Breathe out... ${_uiState.value.breatheOutDuration}") }
+                        }
+                        _uiState.update { it.copy(breatheOutDuration = 4) }
+                    }
+                }
+
+                _uiState.update { it.copy(isBreathing = false, breatheOutDuration = 4, circleString = "Guided Breathing") }
+            }
         }
+
+        _uiState.value.isBreathing = false
     }
 
     fun stopBreathing(){

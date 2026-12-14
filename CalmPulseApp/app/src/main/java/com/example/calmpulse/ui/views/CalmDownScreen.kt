@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.calmpulse.R
 import com.example.calmpulse.ui.theme.BreathingPrimaryText
 import com.example.calmpulse.ui.theme.BreathingSecondaryText
@@ -51,14 +52,14 @@ import com.example.calmpulse.viewmodel.CalmPulseViewModel
  */
 
 @Composable
-fun CalmDownScreenVM(viewModel: CalmPulseViewModel, onBack: () -> Unit) {
+fun CalmDownScreenVM(viewModel: CalmPulseViewModel, onBack: () -> Unit, startBreathing: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
-    CalmDownScreen(uiState = uiState, onBack = onBack)
+    CalmDownScreen(uiState = uiState, onBack = onBack, startBreathing = startBreathing)
 }
 
 @Composable
-fun CalmDownScreen(uiState: CalmPulseUiState, onBack: () -> Unit) {
+fun CalmDownScreen(uiState: CalmPulseUiState, onBack: () -> Unit, startBreathing: () -> Unit) {
 
     val soothingOptions = listOf("Rain Sounds", "Gentle Vibration")
     val optionIcons = listOf(R.drawable.cloud_icon, R.drawable.vibration_icon)
@@ -66,11 +67,10 @@ fun CalmDownScreen(uiState: CalmPulseUiState, onBack: () -> Unit) {
 
     Scaffold(
         containerColor = HomeCharcoal,
-
         bottomBar = {
             Column{
                 Button(
-                    onClick = {},
+                    onClick = startBreathing,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
@@ -166,6 +166,6 @@ fun CalmDownScreen(uiState: CalmPulseUiState, onBack: () -> Unit) {
 @Composable
 private fun CalmDownScreenPreview() {
     CalmPulseTheme {
-        CalmDownScreen(uiState = CalmPulseUiState(), onBack = {})
+        CalmDownScreen(uiState = CalmPulseUiState(), onBack = {}, startBreathing = {})
     }
 }

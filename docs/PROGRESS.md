@@ -40,6 +40,7 @@
 ## Zrobione
 - [x] Dokumentacja startowa: `CLAUDE.md`, `docs/DECISIONS.md`, `docs/PROGRESS.md`
 - [x] Skille projektu w `docs/skills/` (`sensory-logic.md`, `autism-ux-guidelines.md`)
+- [x] Skille Antigravity w `.antigravity/skills/` + `.agents/skills.json` (`calmpulse-autism-ux`, `calmpulse-privacy-and-sensors`, `calmpulse-verify-and-test`, `calmpulse-adr-and-progress`)
 - [x] Status Line Claude Code (`.claude/statusline.sh` + `.claude/settings.json`)
 - [x] Referencja z Figmy w `docs/design/` (opis + screenshot)
 - [x] Szkielet projektu Androida, motyw, paleta i typografia
