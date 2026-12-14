@@ -149,3 +149,47 @@ val BreathingCoreGradient = listOf(
 /** Soft highlight on the inner breathing ring. */
 val BreathingRimHighlight = Color(0xFF85A394)
 // endregion
+
+// region Light theme
+// Soft light palette for phones in light mode. Deliberately NOT white: backgrounds are a muted grey-green (about
+// 80% luminance), text and icons are dark green-grey. Every text/background pair keeps WCAG AA contrast (4.5:1),
+// controls and outlines at least 3:1 (checked by ThemeContrastTest).
+/** Light background of Home and quiet mode. */
+val LightBackground = Color(0xFFE4EAE6)
+
+/** Light surface behind the mute icon. */
+val LightMuteControlSurface = Color(0xFFD2DAD5)
+
+/** App title and main texts on the light background. */
+val LightTextPrimary = Color(0xFF1B2721)
+
+/** Secondary texts (details, labels, Back button) on the light background. */
+val LightTextSecondary = Color(0xFF2E3B35)
+
+/** Mute icon on the light surface. */
+val LightMuteIcon = Color(0xFF3F5A4C)
+
+/** Outlines of buttons and controls on the light background (3:1 against it). */
+val LightOutline = Color(0xFF66786F)
+
+/** Breathing rings and the selected option outline in light mode. */
+val LightRing = Color(0xFF4F7364)
+
+/** Active option fill (pressed/playing) in light mode. */
+val LightActiveSurface = Color(0xFFC5D8CC)
+
+/** Layered fill behind the breathing cue in light mode, outermost to innermost. */
+val LightBreathingCoreGradient = listOf(
+    Color(0xFFBFD2C7),
+    Color(0xFFB4C9BD),
+    Color(0xFFABC1B4),
+    Color(0xFFAEC3B7),
+)
+
+/** Rim of the breathing core in light mode. */
+val LightBreathingRim = Color(0xFF5C7A6B)
+
+/** The noise orbs (dark in dark mode) are blended with this tint to get their soft light versions. */
+val LightOrbTint = Color(0xFFE9EFEB)
+// endregion
+

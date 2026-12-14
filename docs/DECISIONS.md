@@ -102,3 +102,52 @@ Nowe wpisy dopisujemy na końcu, numerując kolejno. Format: Kontekst → Decyzj
 - **Kontekst:** `CalmDownScreen` ma dostać stan z `CalmPulseViewModel` (licznik i tekst ćwiczenia oddechowego), ale `@Preview` nie potrafi utworzyć ViewModelu. Makieta Figmy ma teraz trzy ekrany (Home, Before breathing, Breathing) z płaskim kołem.
 - **Decyzja:** Ten sam wzorzec co na Home (state hoisting): `CalmDownScreenVM(viewModel, onBack)` zbiera `uiState` i przekazuje go do bezstanowego `CalmDownScreen(uiState, onBack)`, który ma podgląd. Nawigacja wywołuje wersję z ViewModelem. Nowy komponent `BreathingExerciseCircle` (płaskie koło `SensoryOrbGradient[1]`, tekst `headlineLarge`) pokazuje bieżący komunikat (`uiState.circleString`). Wybór „Rain Sounds” / „Gentle Vibration” to `SingleChoiceSegmentedButtonRow` z ikonami (`cloud_icon`, `vibration_icon`). `CalmPulseUiState` dostał pola licznika oddechu, a ViewModel szkic `startBreathing()` (odliczanie 3–1).
 - **Konsekwencje:** Podglądy działają bez ViewModelu. Przycisk „Start breathing exercises” nie ma jeszcze akcji, `stopBreathing()` jest pusty, a właściwa animacja 4–4–6 s i DND nie są gotowe. Testy UI (`CalmDownScreenUiTest`, `NavigationUiTest`) szukają jeszcze starego przycisku „I Feel Better (Exit)” i wymagają dopasowania do nowych napisów („Back”).
+
+## ADR-015: Powrót animowanego bloba na ekran główny
+- **Status:** Zaakceptowana (zastępuje ADR-013 w części dotyczącej ekranu głównego)
+- **Data:** 2026-12-14
+- **Kontekst:** Zwykłe koło (`NoiseCircle`, ADR-013) okazało się dla użytkownika gorszą wizualnie opcją niż animowany blob.
+- **Decyzja:** `HomeContent` znów używa `SensitivityBlob` (przywrócony z historii gita sprzed commita `54a4f90`): morfing, delikatny puls, poświata i gradient, z rozmiarem i kolorem zależnym od `NoiseLevel` (ADR-004). `NoiseCircle` został usunięty; `NoiseLevelPreviewProvider` wrócił do pliku `SensitivityBlob.kt`. Koło oddechowe na ekranie wyciszenia (`BreathingExerciseCircle`) pozostaje płaskim kołem.
+- **Konsekwencje:** Na ekranie głównym znów jest ciągła animacja (więcej kodu, nieco większe zużycie baterii niż przy kole). Jeśli ruch okaże się zbyt pobudzający, wytyczne UX pozwalają go wyciszyć lub wrócić do koła (historia gita). Makieta z Figmy pokazuje koło, ale to tylko inspiracja.
+
+## ADR-016: Animacja oddychania na ekranie wyciszenia
+- **Status:** Zaakceptowana
+- **Data:** 2026-12-14
+- **Kontekst:** Ćwiczenie oddechowe pokazywało tylko zmieniający się tekst. Pierwsza makieta Figmy ma trzy koncentryczne okręgi (wypełnione jądro z jasnym obrysem i dwa cienkie pierścienie), które rosną przy wdechu i maleją przy wydechu.
+- **Decyzja:** `BreathingExerciseCircle` rysuje trzy okręgi w kolorach `MutedTeal` / `BreathingCoreGradient` / `BreathingRimHighlight`. Rozmiar zależy od `breathScale` (0 = pusto, 1 = pełno; zewnętrzny pierścień 80–100% `size`), a zmiana jest animowana (`animateFloatAsState`, `tween`) przez `animationMillis`. ViewModel nie animuje klatek — przy starcie każdej fazy ustawia tylko cel i czas (`breathScale`, `breathAnimMs` w `CalmPulseUiState`): wdech → 1 przez czas wdechu, pauza → bez zmiany, wydech → 0 przez czas wydechu. Rezerwowane miejsce to największy rozmiar, więc nic wokół się nie przesuwa. Stop i koniec ćwiczenia wracają do rozmiaru „pusto” w 0,6 s.
+- **Konsekwencje:** Animacja jest zawsze zsynchronizowana z licznikiem sekund, bo oba wynikają z tych samych czasów faz. Ruch jest powolny i płynny (bez migotania), zgodnie z wytycznymi UX. To jedyna ciągła animacja na tym ekranie; nie dodaje poświaty ani cieni. Czasy faz (4–4–4–4) różnią się od wzorca z wytycznych (4–4–6) — do decyzji użytkownika.
+
+## ADR-017: Start / Stop dla opcji uspokajających, delikatna wibracja
+- **Status:** Zaakceptowana (dźwięk deszczu: do zrobienia)
+- **Data:** 2026-12-14
+- **Kontekst:** Przełącznik „Rain Sounds / Gentle Vibration” na ekranie wyciszenia tylko zmieniał zaznaczenie. Użytkownik chce przycisk uruchamiający i zatrzymujący wybraną opcję, najpierw dla wibracji.
+- **Decyzja:** Wybór opcji (`SoothingOption`) i stan odtwarzania (`isSoothingPlaying`) są w `CalmPulseUiState`, a logika w `CalmPulseViewModel`: `selectSoothing()`, `toggleSoothing()`, `startSoothing()`, `stopSoothing()`. Wibracja to delikatne, równe pulsowanie (700 ms, siła 60/255, przerwa 300 ms, powtarzane aż do zatrzymania) przez `Vibrator` / `VibrationEffect` z deklarowanym celem `USAGE_ALARM` (bez niego telefon z Androidem 16 odrzucał wibrację jako `ignored_for_settings`; dłuższa przerwa 1700 ms dawała wrażenie pojedynczej wibracji), z wariantami dla API 24–25 (bez `VibrationEffect`) i urządzeń bez regulacji siły. Wibracja zatrzymuje się: przyciskiem Stop, zmianą opcji, przyciskiem „Back”, przy wyjściu z aplikacji (`MainActivity.onStop`) i w `onCleared()`. Opcja bez implementacji (deszcz) ma przycisk nieaktywny (`isAvailable = false`). Dodano uprawnienie `VIBRATE` (zwykłe, bez zgody użytkownika) i dopisano je do listy dozwolonych w `PrivacyGuardTest`.
+- **Konsekwencje:** Wibracja nie działa w tle ani po wyjściu z ekranu — celowo, żeby telefon nie wibrował w kieszeni bez wiedzy użytkownika. Urządzenia bez silnika wibracji: przycisk nic nie robi. Siłę i rytm pulsu trzeba dopasować na prawdziwym telefonie. Wibracja nie jest jeszcze zsynchronizowana z fazami oddechu.
+
+## ADR-018: Dźwięk deszczu z pliku w aplikacji
+- **Status:** Zaakceptowana (uzupełnia ADR-017)
+- **Data:** 2026-12-14
+- **Kontekst:** Opcja „Rain Sounds” miała nieaktywny przycisk, bo brakowało nagrania. Plik `rain_sound.mp3` (ok. 2,6 MB) jest w `res/raw`.
+- **Decyzja:** `CalmPulseViewModel.startRain()` tworzy `MediaPlayer` z `R.raw.rain_sound` (atrybuty `USAGE_MEDIA` / `CONTENT_TYPE_MUSIC`), włącza `isLooping` i startuje; `stopRain()` zwalnia odtwarzacz. Zatrzymanie jest w `stopSoothing()`, więc działają te same wyzwalacze co dla wibracji: przycisk Stop, zmiana opcji, „Back”, `MainActivity.onStop`, `onCleared()`. Błąd odtwarzacza zatrzymuje opcję, żeby przycisk nie został na „Stop”. `SoothingOption.RAIN` ma `isAvailable = true`.
+- **Konsekwencje:** Dźwięk jest w całości offline i nie wymaga żadnych uprawnień. Deszcz nie gra po wyjściu z aplikacji (celowo, jak wibracja). Zapętlenie `MediaPlayer` dla mp3 może zrobić ledwo słyszalną przerwę na szwie; jeśli będzie przeszkadzać, plik można zamienić na `.ogg` albo przejść na ExoPlayer. Źródło i licencja nagrania powinny być zapisane w dokumentacji (do uzupełnienia).
+
+## ADR-019: Lista uspokajających tekstów na ekranie wyciszenia
+- **Status:** Zaakceptowana
+- **Data:** 2026-12-14
+- **Kontekst:** Stały napis „Take a slow breath / You are safe…” u góry ekranu wyciszenia ma być zastąpiony kilkoma uspokajającymi komunikatami, np. „You are enough” z krótką linią pod spodem.
+- **Decyzja:** `model/CalmingMessage.kt` zawiera `data class CalmingMessage(title, subtitle)` i listę `calmingMessages` (12 par). `CalmPulseUiState.calmingMessage` trzyma bieżący tekst, a `CalmPulseViewModel.nextCalmingMessage()` przełącza na kolejny po wyjściu z ekranu („Back”), więc kolejna wizyta pokazuje inny tekst, a obrót ekranu nie zmienia go w trakcie. Pierwszy element listy to dotychczasowy tekst i domyślna wartość (testy UI go używają). Zasady nowych tekstów są w komentarzu przy liście: krótko, ciepło, bez poleceń i wykrzykników.
+- **Konsekwencje:** Teksty są po angielsku, spójnie z resztą interfejsu. Kolejność jest stała (nie losowa) i zaczyna się od pierwszego tekstu po każdym starcie aplikacji; losowanie można dodać w `nextCalmingMessage()`.
+
+## ADR-020: Miękki jasny motyw według ustawienia systemu
+- **Status:** Zaakceptowana (zmienia decyzję „tylko ciemny motyw”)
+- **Data:** 2026-12-14
+- **Kontekst:** Aplikacja była tylko ciemna. Na telefonie z jasnym motywem systemu ciemne elementy systemu (ikony paska statusu, tło okna) nie pasowały do ciemnego ekranu. Użytkownik chce jasnej wersji, ale „nie za jasnej”, żeby ciemne elementy interfejsu były czytelne.
+- **Decyzja:** `CalmPulseTheme(darkTheme = isSystemInDarkTheme())` wybiera paletę. Ciemna paleta bez zmian (dodano tylko kolor zaznaczonego segmentu zamiast domyślnego fioletu Material). Jasna paleta: tło `LightBackground` `#E4EAE6` (miękka szaro-zielona, ok. 80% luminancji, nie biel), ciemnozielone teksty `#1B2721` / `#2E3B35`, obrysy `#66786F`, pierścienie `#4F7364`. Kolory używane wprost przez ekrany są w `CalmPulseColors` (`MaterialTheme.calmColors`), więc kod ekranów jest wspólny dla obu motywów. Kule hałasu w jasnym motywie to ciemne kolory poziomów zmieszane w 70% z jasnym odcieniem (`LIGHT_ORB_BLEND`): zachowują różnice między poziomami, ale są jasne. Przycisk „terracotta” ma te same kolory w obu motywach. Tło okna: `values/themes.xml` jasne, `values-night/themes.xml` ciemne (bez błysku przy starcie).
+- **Konsekwencje:** `ThemeContrastTest` pilnuje kontrastu WCAG (tekst ≥ 4,5:1, ikony i obrysy jasnego motywu ≥ 3:1) oraz tego, że jasne tło nie jest zbyt jasne; zmiana kolorów, która łamie czytelność, zatrzyma build. Obrysy ciemnego motywu mają ok. 2,9:1 (celowo niski kontrast) i nie są objęte limitem 3:1. Nowe ekrany muszą brać kolory z `calmColors`, nie ze stałych z `Color.kt`. Wygląd obu motywów sprawdzono na emulatorze (zrzuty ekranu Home i ekranu wyciszenia); ekran Home w ciemnym motywie i poziomy hałasu poza CALM w jasnym nie były oglądane.
+
+## ADR-021: Słowny status nasłuchu obok przycisku wyciszenia
+- **Status:** Zaakceptowana (uzupełnia ADR-009)
+- **Data:** 2026-12-14
+- **Kontekst:** Sama ikona (głośnik / przekreślony głośnik) nie mówi jednoznacznie, czy aplikacja teraz słucha. Dla osób neuroatypowych komunikat ma być prosty i oczywisty.
+- **Decyzja:** Na ekranie głównym, w prawym górnym rogu, przed przyciskiem wyciszenia jest mały napis (`labelMedium`, kolor `textSecondary`): „Listening” gdy mikrofon jest włączony, „Muted” gdy nie. Napis zmienia się razem z ikoną, bez animacji. Opis dla czytników ekranu na przycisku zostaje bez zmian.
+- **Konsekwencje:** Stan nasłuchu jest czytelny bez znajomości ikon, a napis działa w obu motywach (kolor z `calmColors`). Wybrałem „Muted” zamiast „Not listening”, bo pasuje do przycisku „mute” i jest krótsze; zmiana to jedna linijka w `HomeContent`.

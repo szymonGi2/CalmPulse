@@ -116,4 +116,32 @@ class HomeScreenUiTest {
         setHome()
         rule.onNodeWithText("Calm Me Down Now").assertHeightIsAtLeast(48.dp)
     }
+
+    @Test
+    fun statusWord_saysMutedWhenNotListening_andListeningWhenListening() {
+        var state by mutableStateOf(CalmPulseUiState())
+        rule.setContent { CalmPulseTheme { HomeContent(state) } }
+
+        rule.onNodeWithText("Muted").assertIsDisplayed()
+        rule.onNodeWithText("Listening").assertDoesNotExist()
+
+        state = CalmPulseUiState(isListening = true)
+        rule.waitForIdle()
+        rule.onNodeWithText("Listening").assertIsDisplayed()
+        rule.onNodeWithText("Muted").assertDoesNotExist()
+    }
+
+    @Test
+    fun statusWord_followsTheToggle_inBothDirections() {
+        var state by mutableStateOf(CalmPulseUiState())
+        rule.setContent { CalmPulseTheme { HomeContent(state, onToggleListening = { state = state.copy(isListening = !state.isListening) }) } }
+
+        rule.onNodeWithText("Muted").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Muted - tap to listen").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Listening").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Listening - tap to mute").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Muted").assertIsDisplayed()
+    }
 }

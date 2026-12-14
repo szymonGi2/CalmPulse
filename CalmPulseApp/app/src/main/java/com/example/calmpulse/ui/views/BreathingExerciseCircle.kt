@@ -1,60 +1,115 @@
 package com.example.calmpulse.ui.views
 
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.calmpulse.ui.theme.BreathingCharcoal
-import com.example.calmpulse.ui.theme.BreathingPrimaryText
 import com.example.calmpulse.ui.theme.CalmPulseTheme
-import com.example.calmpulse.ui.theme.SensoryOrbGradient
+import com.example.calmpulse.ui.theme.calmColors
 
 /**
- * The circle of the breathing exercise: a flat, dark green circle (same look as the Home circle, see the Figma
- * reference) with the current cue in the middle. [size] is its diameter; the cue ([text]) is meant to change
- * with the breathing phase, e.g. "Breathe In... 4s".
+ * The breathing guide from the first Figma mock-up: a filled core with a light rim and two thin rings around it
+ * (all concentric, in the theme's ring color), with the current cue ([text]) in the middle, e.g. "Breathe In... 4s".
+ *
+ * The circles "breathe": [breathScale] is the target size, 0 = small (lungs empty), 1 = large (lungs full). Every
+ * change is animated over [animationMillis], so the ViewModel only says *where to go and how long it takes*
+ * (inhale: 1f over 4 s, exhale: 0f over its length) and the circles grow and shrink smoothly in that time.
+ *
+ * [size] is the diameter of the largest state; the layout always reserves that much space, so nothing around
+ * the circles moves while they breathe.
  */
 @Composable
 fun BreathingExerciseCircle(
     modifier: Modifier = Modifier,
     text: String = "Breathe In... 4s",
     size: Dp = 300.dp,
+    breathScale: Float = 0f,
+    animationMillis: Int = 600,
 ) {
-    Box(
-        modifier = modifier
-            .size(size)
-            .background(SensoryOrbGradient[1], CircleShape),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(
-            text = text,
-            modifier = Modifier.padding(horizontal = 32.dp),
-            color = BreathingPrimaryText,
-            style = MaterialTheme.typography.headlineLarge,
-            textAlign = TextAlign.Center
+    val scale by animateFloatAsState(
+        targetValue = breathScale.coerceIn(0f, 1f),
+        animationSpec = tween(durationMillis = animationMillis, easing = FastOutSlowInEasing),
+        label = "breathScale"
+    )
+
+    val colors = MaterialTheme.calmColors
+
+    // Outer ring diameter: 80% of [size] when empty, 100% when full. Proportions of the rings as in Figma.
+    val outer = size * (MIN_SCALE + (1f - MIN_SCALE) * scale)
+    val middle = outer * 0.92f
+    val core = outer * 0.80f
+
+    Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(outer)
+                .background(colors.ring.copy(alpha = 0.05f), CircleShape)
+                .border(1.dp, colors.ring.copy(alpha = 0.25f), CircleShape)
         )
+        Box(
+            Modifier
+                .size(middle)
+                .background(colors.ring.copy(alpha = 0.08f), CircleShape)
+                .border(1.dp, colors.ring.copy(alpha = 0.35f), CircleShape)
+        )
+        Box(
+            modifier = Modifier
+                .size(core)
+                .background(Brush.verticalGradient(colors.breathingCoreGradient), CircleShape)
+                .border(1.dp, colors.breathingRim.copy(alpha = 0.6f), CircleShape),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = text,
+                modifier = Modifier
+                    .widthIn(max = core * 0.8f)
+                    .padding(horizontal = 4.dp),
+                color = colors.textPrimary,
+                style = MaterialTheme.typography.headlineLarge,
+                textAlign = TextAlign.Center
+            )
+        }
     }
 }
 
-@Preview(showBackground = true, backgroundColor = 0xFF121314)
+private const val MIN_SCALE = 0.8f
+
+@Preview(name = "Empty (start / after exhale)", showBackground = true)
+@Preview(name = "Empty, dark", showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
-private fun BreathingExerciseCirclePreview() {
+private fun BreathingExerciseCircleEmptyPreview() {
     CalmPulseTheme {
-        Box(
-            modifier = Modifier.background(BreathingCharcoal).padding(24.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            BreathingExerciseCircle()
+        Box(Modifier.background(MaterialTheme.calmColors.background).padding(24.dp), contentAlignment = Alignment.Center) {
+            BreathingExerciseCircle(text = "Guided Breathing", breathScale = 0f)
+        }
+    }
+}
+
+@Preview(name = "Full (after inhale)", showBackground = true)
+@Preview(name = "Full, dark", showBackground = true, uiMode = UI_MODE_NIGHT_YES)
+@Composable
+private fun BreathingExerciseCircleFullPreview() {
+    CalmPulseTheme {
+        Box(Modifier.background(MaterialTheme.calmColors.background).padding(24.dp), contentAlignment = Alignment.Center) {
+            BreathingExerciseCircle(text = "Hold... 4s", breathScale = 1f)
         }
     }
 }

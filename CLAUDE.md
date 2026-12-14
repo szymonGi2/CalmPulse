@@ -13,7 +13,7 @@ Ultra-prosta, jednoekranowa aplikacja offline pomagająca osobom neuroatypowym (
 
 ## Zasady UI/UX
 - Maksymalna prostota: jeden ekran główny + ekran trybu wyciszenia. Brak zbędnych zakładek i dolnej nawigacji.
-- Niski kontrast, stonowane ciemne kolory:
+- Niski kontrast, stonowane kolory. Domyślnie ciemny motyw, a przy jasnym motywie systemu miękki jasny (nie biały), czytelny dla ciemnego tekstu (ADR-020). Kolory ekranów czytaj przez `MaterialTheme.calmColors`, nie wprost ze stałych z `Color.kt`. Paleta ciemna:
   - tło: `#181A1B`
   - akcenty: `#8DA399` (szałwiowa zieleń), `#D4A373` (ciepły piaskowy)
 - Brak wykresów i zbędnych liczb.

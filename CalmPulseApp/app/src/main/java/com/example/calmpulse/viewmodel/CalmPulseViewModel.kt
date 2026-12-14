@@ -1,10 +1,23 @@
 package com.example.calmpulse.viewmodel
 
 import android.app.Application
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.Build
+import android.os.VibrationAttributes
+import android.os.VibrationEffect
+import android.os.Vibrator
+import android.os.VibratorManager
+import androidx.annotation.RequiresApi
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.calmpulse.R
+import com.example.calmpulse.model.CalmingMessage
+import com.example.calmpulse.model.calmingMessages
 import com.example.calmpulse.model.NoiseLevel
 import com.example.calmpulse.model.NoiseMonitor
+import com.example.calmpulse.model.SoothingOption
 import com.example.calmpulse.service.NoiseMonitorService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -32,6 +45,19 @@ data class CalmPulseUiState(
     var isFinishedCounting: Boolean = false,
 
     var circleString: String = "Guided Breathing",
+
+    /** Target size of the breathing circles: 0 = small (lungs empty), 1 = large (lungs full). The UI animates to it. */
+    val breathScale: Float = 0f,
+    /** How long the circles take to reach [breathScale] (milliseconds). */
+    val breathAnimMs: Int = 600,
+
+    /** The calming text (title + line under it) at the top of the quiet mode screen. */
+    val calmingMessage: CalmingMessage = calmingMessages.first(),
+
+    /** The option chosen in the selector on the quiet mode screen. */
+    val selectedSoothing: SoothingOption = SoothingOption.RAIN,
+    /** True while the selected option is running (e.g. the phone is gently vibrating). */
+    val isSoothingPlaying: Boolean = false,
 )
 
 class CalmPulseViewModel(application: Application) : AndroidViewModel(application) {
@@ -64,28 +90,184 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
         _uiState.update { it.copy(runInBackground = enabled) }
     }
 
-    private var timerJob: Job? = null
+    private var breathingJob: Job? = null
 
-    fun startBreathing(startSeconds: Int = 3){
-        _uiState.value.isBreathing = true
-        timerJob?.cancel()
+    private companion object {
+        const val FINISH_MESSAGE_MS = 3_000L
 
-        if (_uiState.value.isBreathing){
-            timerJob = viewModelScope.launch {
-                for (time in startSeconds downTo 1){
-                    _uiState.update { it.copy(secondsLeft = time, isFinishedCounting = false) }
-                    delay(1000.milliseconds)
+        // Vibration pattern, repeated until stopped: wait 0 ms, vibrate 700 ms at a low strength (60 of 255),
+        // pause 300 ms. The short pause keeps it feeling continuous (a long pause felt like "it vibrated once").
+        val PULSE_TIMINGS_MS = longArrayOf(0, 700, 300)
+        val PULSE_AMPLITUDES = intArrayOf(0, 60, 0)
+        const val REPEAT_FROM_START = 0
+    }
 
-                }
+    /**
+     * Guided breathing: a [startSeconds] countdown (3, 2, 1), then [cycles] times: breathe in -> hold -> breathe out.
+     * Everything runs in ONE coroutine, one step after another, so each phase really waits for the previous one.
+     */
+    fun startBreathing(startSeconds: Int = 3, cycles: Int = 4) {
+        breathingJob?.cancel() // a second tap restarts the exercise instead of running two at once
+        breathingJob = viewModelScope.launch {
+            _uiState.update { it.copy(isBreathing = true, isFinishedCounting = false) }
 
-                _uiState.update { it.copy(secondsLeft = 0, isFinishedCounting = true, circleString = "0") }
+            for (time in startSeconds downTo 1) {
+                _uiState.update { it.copy(secondsLeft = time, circleString = time.toString()) }
+                delay(1000.milliseconds)
+            }
+            _uiState.update { it.copy(secondsLeft = 0, isFinishedCounting = true) }
+
+            val state = _uiState.value
+            repeat(cycles) {
+                showPhase("Breathe in", state.inhaleDuration, breathScale = 1f)
+                showPhase("Hold", state.waitDuration, breathScale = 1f)
+                showPhase("Breathe out", state.breatheOutDuration, breathScale = 0f)
+                showPhase("Hold", state.waitDuration, breathScale = 0f)
             }
 
-            if (_uiState.value.isFinishedCounting){}
+            // Finished: a short, calm confirmation for 3 s (the Start button is available again), then back to the idle text.
+            _uiState.update { it.copy(isBreathing = false, circleString = "Great job, you did well!") }
+            delay(FINISH_MESSAGE_MS.milliseconds)
+            resetBreathing()
         }
     }
 
-    fun stopBreathing(){
+    /**
+     * Shows "[label]... 4s", "[label]... 3s" ... for [seconds] seconds in the circle. At the start of the phase the
+     * circles are told to move to [breathScale]; they take the whole phase to get there (a hold keeps the size).
+     */
+    private suspend fun showPhase(label: String, seconds: Int, breathScale: Float) {
+        _uiState.update { it.copy(breathScale = breathScale, breathAnimMs = seconds * 1000) }
+        for (time in seconds downTo 1) {
+            _uiState.update { it.copy(circleString = "$label... ${time}s") }
+            delay(1000.milliseconds)
+        }
+    }
 
+    fun stopBreathing() {
+        breathingJob?.cancel()
+        resetBreathing()
+    }
+
+    private fun resetBreathing() {
+        _uiState.update {
+            it.copy(isBreathing = false, secondsLeft = 3, isFinishedCounting = false, circleString = "Guided Breathing",
+                breathScale = 0f, breathAnimMs = 600)
+        }
+    }
+
+    private var calmingMessageIndex = 0
+
+    /** Switches to the next calming text (called when the user leaves the quiet mode screen, so the next visit differs). */
+    fun nextCalmingMessage() {
+        calmingMessageIndex = (calmingMessageIndex + 1) % calmingMessages.size
+        _uiState.update { it.copy(calmingMessage = calmingMessages[calmingMessageIndex]) }
+    }
+
+    // --- Soothing options: gentle vibration and rain sounds ---
+
+    private val vibrator: Vibrator? by lazy {
+        val app = getApplication<Application>()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            app.getSystemService(VibratorManager::class.java)?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            app.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+    }
+
+    /** Chooses an option. If another one is running, it is stopped first. */
+    fun selectSoothing(option: SoothingOption) {
+        if (option == _uiState.value.selectedSoothing) return
+        stopSoothing()
+        _uiState.update { it.copy(selectedSoothing = option) }
+    }
+
+    /** The Start / Stop button: starts the selected option, or stops it when it is already running. */
+    fun toggleSoothing() {
+        if (_uiState.value.isSoothingPlaying) stopSoothing() else startSoothing()
+    }
+
+    fun startSoothing() {
+        val started = when (_uiState.value.selectedSoothing) {
+            SoothingOption.VIBRATION -> startVibration()
+            SoothingOption.RAIN -> startRain()
+        }
+        _uiState.update { it.copy(isSoothingPlaying = started) }
+    }
+
+    fun stopSoothing() {
+        stopVibration()
+        stopRain()
+        _uiState.update { it.copy(isSoothingPlaying = false) }
+    }
+
+    /**
+     * Soft, steady pulsing (0.7 s on, 0.3 s off) that repeats until [stopVibration]. Returns false without a motor.
+     *
+     * The vibration must declare WHY it vibrates (its usage). Without it Android treats it as "unknown" and many
+     * phones silently drop it (dumpsys showed `ignored_for_settings`). The user starts it on purpose with a button,
+     * so it is an "alarm"-class vibration: it is not blocked by Do Not Disturb or the touch feedback setting.
+     */
+    @Suppress("DEPRECATION")
+    private fun startVibration(): Boolean {
+        val v = vibrator?.takeIf { it.hasVibrator() } ?: return false
+        val audioAttributes = AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()
+        when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU ->
+                v.vibrate(pulseEffect(v), VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.O ->
+                v.vibrate(pulseEffect(v), audioAttributes)
+            else ->
+                v.vibrate(PULSE_TIMINGS_MS, REPEAT_FROM_START, audioAttributes)
+        }
+        return true
+    }
+
+    @RequiresApi(Build.VERSION_CODES.O)
+    private fun pulseEffect(v: Vibrator): VibrationEffect =
+        if (v.hasAmplitudeControl()) {
+            VibrationEffect.createWaveform(PULSE_TIMINGS_MS, PULSE_AMPLITUDES, REPEAT_FROM_START)
+        } else {
+            VibrationEffect.createWaveform(PULSE_TIMINGS_MS, REPEAT_FROM_START)
+        }
+
+    private fun stopVibration() {
+        vibrator?.cancel()
+    }
+
+    private var rainPlayer: MediaPlayer? = null
+
+    /** Plays res/raw/rain_sound.mp3 in a loop (offline, from the app itself). Returns false if it cannot be played. */
+    private fun startRain(): Boolean {
+        stopRain()
+        val player = MediaPlayer.create(
+            getApplication(),
+            R.raw.rain_sound,
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_MEDIA)
+                .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                .build(),
+            0 // audio session id: let the system choose
+        ) ?: return false
+        player.isLooping = true
+        player.setOnErrorListener { _, _, _ ->
+            stopSoothing() // a broken player must not leave the button stuck on "Stop"
+            true
+        }
+        player.start()
+        rainPlayer = player
+        return true
+    }
+
+    private fun stopRain() {
+        rainPlayer?.release() // stops the sound and frees the player
+        rainPlayer = null
+    }
+
+    override fun onCleared() {
+        stopVibration() // never leave the phone vibrating after the ViewModel is gone
+        stopRain()
+        super.onCleared()
     }
 }

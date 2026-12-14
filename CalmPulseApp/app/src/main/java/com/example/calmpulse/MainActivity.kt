@@ -34,5 +34,6 @@ class MainActivity : ComponentActivity() {
     override fun onStop() {
         super.onStop()
         if (!viewModel.uiState.value.runInBackground) viewModel.stopListening()
+        viewModel.stopSoothing() // vibration belongs to the screen the user is looking at
     }
 }
