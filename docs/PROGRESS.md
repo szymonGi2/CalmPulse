@@ -1,20 +1,22 @@
 # Postęp prac — CalmPulse
 
-**Aktualny stan:** Projekt Androida (`CalmPulseApp`) założony, motyw Material 3 gotowy, ekran główny w trakcie (animowany blob zależny od poziomu hałasu, przycisk ratunkowy, przycisk wyciszenia). Pomiar hałasu działa (`SoundMeter`, poziom `NoiseLevel` zmienia się z dB) — do sprawdzenia i skalibrowania na prawdziwym urządzeniu.
+**Aktualny stan:** Projekt Androida (`CalmPulseApp`) założony, motyw Material 3 gotowy, ekran główny w trakcie (koło zmieniające rozmiar i kolor wg poziomu hałasu, przycisk ratunkowy, przycisk wyciszenia). Pomiar hałasu działa (`SoundMeter`, poziom `NoiseLevel` zmienia się z dB) — do sprawdzenia i skalibrowania na prawdziwym urządzeniu.
 **Następny krok:** test na urządzeniu i kalibracja `CALIBRATION_OFFSET_DB` oraz progów dB; potem selektor czułości i tryb wyciszenia.
 
 ## Checklista MVP
 - [x] 1. Konfiguracja projektu i motywu Material 3 (paleta w `Color.kt`, typografia Roboto w `Type.kt`, motyw tylko ciemny)
 - [ ] 2. Ekran główny z pulsującym wskaźnikiem i przyciskiem ratunkowym
   - [x] Tytuł i okrągły przycisk wyciszenia (48 dp, ikona `unmuted_icon`)
-  - [x] Animowany blob (`SensitivityBlob`) — rozmiar i kolor zależne od `NoiseLevel`
+  - [x] Koło (`NoiseCircle`) — rozmiar i kolor zależne od `NoiseLevel` (zastąpiło animowany blob)
   - [x] Przycisk „Calm Me Down Now” (wygląd; brak akcji)
   - [x] `HomeScreen` / `HomeContent` (state hoisting) + podglądy
   - [ ] Selektor czułości Low / Medium / High (+ zapis w DataStore)
   - [x] Przycisk w prawym górnym rogu włącza/wyłącza nasłuch (`startListening` / `stopListening`), ikona `unmuted_icon` ↔ `muted_icon`
   - [x] Akcja przycisku ratunkowego: przejście do `CalmDownScreen` (nawigacja `NavHost`)
 - [ ] 3. Tryb wyciszenia z animacją oddechu i DND
-  - [x] `CalmDownScreen`: prosty widok z tekstem i przyciskiem „I Feel Better (Exit)” wracającym do Home
+  - [x] `CalmDownScreen`: widok z tekstem, kołem `BreathingExerciseCircle`, wyborem dźwięk/wibracja (z ikonami) i przyciskiem „Back” wracającym do Home; podział na `CalmDownScreenVM` + `CalmDownScreen` (ADR-014)
+  - [ ] Akcja „Start breathing exercises” i ekran „Before breathing” z makiety
+  - [ ] Dopasować `CalmDownScreenUiTest` / `NavigationUiTest` do nowych napisów
   - [ ] Animacja oddechu (4 s – 4 s – 6 s)
   - [ ] Automatyczne włączanie i przywracanie DND
 - [ ] 4. Foreground Service z obsługą mikrofonu i czujników

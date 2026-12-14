@@ -4,7 +4,7 @@ package com.example.calmpulse.model
  * Fixed noise levels, from quietest to loudest.
  *
  * [minDb] is the lower bound (inclusive) of the level in dB (approximate SPL, to be calibrated on a real device).
- * [sizeFactor] is the blob size relative to its maximum (the largest blob is [VERY_LOUD]).
+ * [sizeFactor] is the circle size relative to its maximum (the largest circle is [VERY_LOUD]).
  *
  * The thresholds are independent from the user's sensitivity setting (Low / Medium / High); sensitivity decides
  * when the app *reacts*, the level only describes how loud the environment is.
@@ -33,7 +33,7 @@ enum class NoiseLevel(
 
         /**
          * Like [fromDb], but with hysteresis: the level changes only after [db] moves [hysteresisDb] past the
-         * boundary. This stops the level (and the blob) flickering when the noise hovers around a threshold.
+         * boundary. This stops the level (and the circle) flickering when the noise hovers around a threshold.
          */
         fun resolve(db: Float, current: NoiseLevel, hysteresisDb: Float = 3f): NoiseLevel {
             val candidate = fromDb(db)

@@ -47,7 +47,7 @@ class HomeScreenUiTest {
         rule.setContent { CalmPulseTheme { HomeContent(state) } }
 
         NoiseLevel.entries.forEach { level ->
-            state = CalmPulseUiState(noiseLevel = level)
+            state = CalmPulseUiState(noiseLevel = level,)
             rule.waitForIdle()
             rule.onNodeWithText(level.title).assertIsDisplayed()
             rule.onNodeWithText("Sound: ${level.soundLabel}").assertIsDisplayed()
@@ -60,10 +60,10 @@ class HomeScreenUiTest {
         rule.setContent { CalmPulseTheme { HomeContent(state) } }
 
         repeat(40) { i ->
-            state = CalmPulseUiState(noiseLevel = NoiseLevel.entries[i % NoiseLevel.entries.size])
+            state = CalmPulseUiState(noiseLevel = NoiseLevel.entries[i % NoiseLevel.entries.size],)
             rule.mainClock.advanceTimeBy(37) // changes faster than the 1.8 s transitions
         }
-        state = CalmPulseUiState(noiseLevel = NoiseLevel.LOUD)
+        state = CalmPulseUiState(noiseLevel = NoiseLevel.LOUD,)
         rule.waitForIdle()
         rule.onNodeWithText(NoiseLevel.LOUD.title).assertIsDisplayed()
     }
@@ -74,7 +74,7 @@ class HomeScreenUiTest {
         var state by mutableStateOf(CalmPulseUiState())
         rule.setContent { CalmPulseTheme { HomeContent(state) } }
         NoiseLevel.entries.forEach { level ->
-            state = CalmPulseUiState(noiseLevel = level)
+            state = CalmPulseUiState(noiseLevel = level,)
             rule.waitForIdle()
             rule.onAllNodesWithText("dB", substring = true).assertCountEquals(0)
             rule.onAllNodesWithText("0", substring = true).assertCountEquals(0)
@@ -92,12 +92,12 @@ class HomeScreenUiTest {
 
     @Test
     fun muteButton_showsMutedWhenNotListening_andListeningWhenListening() {
-        var state by mutableStateOf(CalmPulseUiState(isListening = false))
+        var state by mutableStateOf(CalmPulseUiState())
         rule.setContent { CalmPulseTheme { HomeContent(state) } }
 
         rule.onNodeWithContentDescription("Muted - tap to listen").assertIsDisplayed()
 
-        state = CalmPulseUiState(isListening = true)
+        state = CalmPulseUiState(isListening = true,)
         rule.waitForIdle()
         rule.onNodeWithContentDescription("Listening - tap to mute").assertIsDisplayed()
         rule.onAllNodesWithText("Muted", substring = true).assertCountEquals(0)

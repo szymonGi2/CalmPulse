@@ -5,7 +5,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.calmpulse.ui.views.CalmDownScreen
+import com.example.calmpulse.ui.views.CalmDownScreenVM
 import com.example.calmpulse.ui.views.HomeScreen
 import com.example.calmpulse.viewmodel.CalmPulseViewModel
 
@@ -33,7 +33,10 @@ fun CalmPulseNavHost(
         composable(Routes.CALM_DOWN) {
             // Pop *to Home* instead of "pop one screen": repeated taps then do nothing once we are on Home,
             // so the back stack can never become empty (which left a blank window).
-            CalmDownScreen(onBack = { navController.popBackStack(Routes.HOME, inclusive = false) })
+            CalmDownScreenVM(
+                viewModel = viewModel,
+                onBack = { navController.popBackStack(Routes.HOME, inclusive = false) }
+            )
         }
     }
 }
