@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -35,12 +37,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.calmpulse.R
 import com.example.calmpulse.model.NoiseLevel
-import com.example.calmpulse.ui.theme.AppTitle
 import com.example.calmpulse.ui.theme.CalmPulseTheme
 import com.example.calmpulse.ui.theme.DarkTerracottaInk
-import com.example.calmpulse.ui.theme.HomeCharcoal
-import com.example.calmpulse.ui.theme.MuteControlSurface
-import com.example.calmpulse.ui.theme.MutedSage
+import com.example.calmpulse.ui.theme.calmColors
 import com.example.calmpulse.ui.theme.SoftTerracotta
 import com.example.calmpulse.viewmodel.CalmPulseUiState
 import com.example.calmpulse.viewmodel.CalmPulseViewModel
@@ -89,7 +88,7 @@ fun HomeContent(
     onToggleListening: () -> Unit = {},
 ) {
     Scaffold(
-        containerColor = HomeCharcoal,
+        containerColor = MaterialTheme.calmColors.background,
 
         topBar = {
             Row(
@@ -103,32 +102,42 @@ fun HomeContent(
                     "CalmPulse",
                     modifier = Modifier,
                     style = MaterialTheme.typography.titleLarge,
-                    color = AppTitle
+                    color = MaterialTheme.calmColors.title
                 )
 
-                // Tap to start listening, tap again to stop (the microphone is released and the icon shows "muted").
-                Button(
-                    onClick = onToggleListening,
-                    shape = CircleShape,
-                    modifier = Modifier.size(48.dp),
-                    contentPadding = PaddingValues(0.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MuteControlSurface,
-                        contentColor = MutedSage
+                // Right side: a short status word (so the icon is never the only hint) and the mute button.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (uiState.isListening) "Listening" else "Muted",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.calmColors.textSecondary
                     )
-                ) {
-                    Crossfade(
-                        targetState = uiState.isListening,
-                        animationSpec = tween(durationMillis = 400),
-                        label = "listeningIcon"
-                    ) { listening ->
-                        Icon(
-                            painter = painterResource(
-                                if (listening) R.drawable.unmuted_icon else R.drawable.muted_icon
-                            ),
-                            contentDescription = if (listening) "Listening - tap to mute" else "Muted - tap to listen",
-                            modifier = Modifier.size(24.dp)
+                    Spacer(Modifier.width(10.dp))
+
+                    // Tap to start listening, tap again to stop (the microphone is released and the icon shows "muted").
+                    Button(
+                        onClick = onToggleListening,
+                        shape = CircleShape,
+                        modifier = Modifier.size(48.dp),
+                        contentPadding = PaddingValues(0.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.calmColors.muteSurface,
+                            contentColor = MaterialTheme.calmColors.muteIcon
                         )
+                    ) {
+                        Crossfade(
+                            targetState = uiState.isListening,
+                            animationSpec = tween(durationMillis = 400),
+                            label = "listeningIcon"
+                        ) { listening ->
+                            Icon(
+                                painter = painterResource(
+                                    if (listening) R.drawable.unmuted_icon else R.drawable.muted_icon
+                                ),
+                                contentDescription = if (listening) "Listening - tap to mute" else "Muted - tap to listen",
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -164,7 +173,7 @@ fun HomeContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            NoiseCircle(level = uiState.noiseLevel)
+            SensitivityBlob(level = uiState.noiseLevel)
         }
     }
 }

@@ -1,6 +1,7 @@
 package com.example.calmpulse.ui.views
 
 import android.provider.Settings
+import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -30,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -41,8 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.calmpulse.model.NoiseLevel
 import com.example.calmpulse.ui.theme.CalmPulseTheme
-import com.example.calmpulse.ui.theme.EnvironmentalDetails
-import com.example.calmpulse.ui.theme.HomeCharcoal
+import com.example.calmpulse.ui.theme.LightOrbTint
+import com.example.calmpulse.ui.theme.calmColors
 import com.example.calmpulse.ui.theme.LoudOrbGradient
 import com.example.calmpulse.ui.theme.LoudOrbHalo
 import com.example.calmpulse.ui.theme.LoudOrbOutline
@@ -55,7 +57,6 @@ import com.example.calmpulse.ui.theme.QuietOrbHalo
 import com.example.calmpulse.ui.theme.QuietOrbOutline
 import com.example.calmpulse.ui.theme.SageHalo
 import com.example.calmpulse.ui.theme.SensoryOrbGradient
-import com.example.calmpulse.ui.theme.SensoryStatus
 import com.example.calmpulse.ui.theme.VeryLoudOrbGradient
 import com.example.calmpulse.ui.theme.VeryLoudOrbHalo
 import com.example.calmpulse.ui.theme.VeryLoudOrbOutline
@@ -82,20 +83,34 @@ private const val MORPH_AMPLITUDE = 0.06f
 private const val SHAPE_PADDING = 1f + MORPH_AMPLITUDE
 
 /** Colors of the blob for a given noise level. */
-private data class BlobColors(
+internal data class BlobColors(
     val gradient: List<Color>,
     val halo: Color,
     val outline: Color,
 )
 
-private val NoiseLevel.blobColors: BlobColors
-    get() = when (this) {
+/**
+ * Orb colors of a noise level. In light mode the dark orbs are blended with a light tint: the hue of each level
+ * stays (cool -> sage -> olive -> terracotta), but the orb is soft and light so that dark text is readable on it.
+ */
+internal fun blobColorsFor(level: NoiseLevel, light: Boolean): BlobColors {
+    val dark = when (level) {
         NoiseLevel.QUIET -> BlobColors(QuietOrbGradient, QuietOrbHalo, QuietOrbOutline)
         NoiseLevel.CALM -> BlobColors(SensoryOrbGradient, SageHalo, MutedSage)
         NoiseLevel.MODERATE -> BlobColors(ModerateOrbGradient, ModerateOrbHalo, ModerateOrbOutline)
         NoiseLevel.LOUD -> BlobColors(LoudOrbGradient, LoudOrbHalo, LoudOrbOutline)
         NoiseLevel.VERY_LOUD -> BlobColors(VeryLoudOrbGradient, VeryLoudOrbHalo, VeryLoudOrbOutline)
     }
+    if (!light) return dark
+    return BlobColors(
+        gradient = dark.gradient.map { lerp(it, LightOrbTint, LIGHT_ORB_BLEND) },
+        halo = dark.halo,
+        outline = lerp(dark.outline, Color.Black, 0.35f) // a darker line is needed to show on a light background
+    )
+}
+
+/** How much of [LightOrbTint] is mixed into the dark orb colors in light mode. */
+internal const val LIGHT_ORB_BLEND = 0.70f
 
 @Composable
 private fun animatedColor(target: Color): State<Color> =
@@ -133,7 +148,7 @@ fun SensitivityBlob(
         animationSpec = tween(LEVEL_TRANSITION_MS, easing = FastOutSlowInEasing),
         label = "levelScale"
     )
-    val colors = level.blobColors
+    val colors = blobColorsFor(level, MaterialTheme.calmColors.isLight)
     val fill0 = animatedColor(colors.gradient[0])
     val fill1 = animatedColor(colors.gradient[1])
     val fill2 = animatedColor(colors.gradient[2])
@@ -212,13 +227,13 @@ fun SensitivityBlob(
             Text(
                 text = title,
                 style = MaterialTheme.typography.headlineMedium,
-                color = SensoryStatus,
+                color = MaterialTheme.calmColors.textPrimary,
                 textAlign = TextAlign.Center
             )
             Text(
                 text = details,
                 style = MaterialTheme.typography.bodyMedium,
-                color = EnvironmentalDetails,
+                color = MaterialTheme.calmColors.textSecondary,
                 textAlign = TextAlign.Center
             )
         }
@@ -258,13 +273,14 @@ internal class NoiseLevelPreviewProvider : PreviewParameterProvider<NoiseLevel> 
 }
 
 /** One preview per noise level. */
-@Preview(showBackground = true, backgroundColor = 0xFF181A1B)
+@Preview(showBackground = true)
+@Preview(showBackground = true, uiMode = UI_MODE_NIGHT_YES)
 @Composable
 private fun SensitivityBlobPreview(@PreviewParameter(NoiseLevelPreviewProvider::class) level: NoiseLevel) {
     CalmPulseTheme {
         Box(
             modifier = Modifier
-                .background(HomeCharcoal)
+                .background(MaterialTheme.calmColors.background)
                 .padding(24.dp),
             contentAlignment = Alignment.Center
         ) {

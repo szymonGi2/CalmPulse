@@ -35,8 +35,12 @@ fun CalmPulseNavHost(
             // so the back stack can never become empty (which left a blank window).
             CalmDownScreenVM(
                 viewModel = viewModel,
-                onBack = { navController.popBackStack(Routes.HOME, inclusive = false) },
-                startBreathing = viewModel::startBreathing
+                onBack = {
+                    viewModel.stopBreathing() // do not keep counting in the background after leaving the screen
+                    viewModel.stopSoothing()
+                    viewModel.nextCalmingMessage() // a different text on the next visit
+                    navController.popBackStack(Routes.HOME, inclusive = false)
+                }
             )
         }
     }

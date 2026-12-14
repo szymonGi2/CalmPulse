@@ -4,20 +4,24 @@
 **Następny krok:** test na urządzeniu i kalibracja `CALIBRATION_OFFSET_DB` oraz progów dB; potem selektor czułości i tryb wyciszenia.
 
 ## Checklista MVP
-- [x] 1. Konfiguracja projektu i motywu Material 3 (paleta w `Color.kt`, typografia Roboto w `Type.kt`, motyw tylko ciemny)
+- [x] 1. Konfiguracja projektu i motywu Material 3 (paleta w `Color.kt`, typografia Roboto w `Type.kt`, motyw ciemny + miękki jasny według ustawienia systemu, ADR-020)
 - [ ] 2. Ekran główny z pulsującym wskaźnikiem i przyciskiem ratunkowym
   - [x] Tytuł i okrągły przycisk wyciszenia (48 dp, ikona `unmuted_icon`)
-  - [x] Koło (`NoiseCircle`) — rozmiar i kolor zależne od `NoiseLevel` (zastąpiło animowany blob)
+  - [x] Animowany blob (`SensitivityBlob`) — rozmiar i kolor zależne od `NoiseLevel` (przywrócony zamiast prostego koła `NoiseCircle`, ADR-015)
   - [x] Przycisk „Calm Me Down Now” (wygląd; brak akcji)
   - [x] `HomeScreen` / `HomeContent` (state hoisting) + podglądy
   - [ ] Selektor czułości Low / Medium / High (+ zapis w DataStore)
+  - [x] Napis „Listening” / „Muted” obok przycisku wyciszenia, żeby stan nasłuchu był zrozumiały bez zgadywania ikony (ADR-021)
   - [x] Przycisk w prawym górnym rogu włącza/wyłącza nasłuch (`startListening` / `stopListening`), ikona `unmuted_icon` ↔ `muted_icon`
   - [x] Akcja przycisku ratunkowego: przejście do `CalmDownScreen` (nawigacja `NavHost`)
 - [ ] 3. Tryb wyciszenia z animacją oddechu i DND
   - [x] `CalmDownScreen`: widok z tekstem, kołem `BreathingExerciseCircle`, wyborem dźwięk/wibracja (z ikonami) i przyciskiem „Back” wracającym do Home; podział na `CalmDownScreenVM` + `CalmDownScreen` (ADR-014)
   - [ ] Akcja „Start breathing exercises” i ekran „Before breathing” z makiety
-  - [ ] Dopasować `CalmDownScreenUiTest` / `NavigationUiTest` do nowych napisów
-  - [ ] Animacja oddechu (4 s – 4 s – 6 s)
+  - [x] `CalmDownScreenUiTest` / `NavigationUiTest` dopasowane do nowych napisów i przycisków
+  - [x] Animacja oddechu: trzy koncentryczne okręgi (jak w pierwszej Figmie) rosną przy wdechu i maleją przy wydechu (ADR-016); czasy faz w `CalmPulseUiState` (obecnie 4 s – 4 s – 4 s, wytyczne mówią o wydechu 6 s)
+  - [x] Przycisk Start / Stop dla wybranej opcji; „Gentle Vibration” wibruje delikatnie (ADR-017)
+  - [x] „Rain Sounds”: zapętlone odtwarzanie `res/raw/rain_sound.mp3` przez `MediaPlayer` (ADR-018)
+  - [x] Uspokajające teksty na ekranie wyciszenia: lista `calmingMessages` (12 par tytuł + podtytuł), inny tekst przy każdej wizycie (ADR-019)
   - [ ] Automatyczne włączanie i przywracanie DND
 - [ ] 4. Foreground Service z obsługą mikrofonu i czujników
   - [x] Uprawnienie `RECORD_AUDIO` w manifeście
@@ -32,8 +36,8 @@
   - [ ] Test w tle na prawdziwym urządzeniu (Android 12+, 14+)
 
 ## Testy
-- [x] Jednostkowe (JVM, 40): `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
-- [x] Instrumentalne / UI (Compose, 25): `HomeScreenUiTest`, `CalmDownScreenUiTest`, `NavigationUiTest` (w tym regresja białego ekranu), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest`
+- [x] Jednostkowe (JVM, 59): `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
+- [x] Instrumentalne / UI (Compose, 47, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
 - [ ] Testy na prawdziwym telefonie i w tle (Doze, oszczędzanie baterii), kalibracja dB względem miernika
 - Uruchamianie: `./gradlew :app:testDebugUnitTest`; UI: `ANDROID_SERIAL=<emulator> ./gradlew :app:connectedDebugAndroidTest` (ustaw serial, żeby nie dotykać telefonu — po testach aplikacja jest odinstalowywana)
 

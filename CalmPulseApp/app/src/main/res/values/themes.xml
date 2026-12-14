@@ -2,7 +2,7 @@
 <resources>
 
     <style name="Theme.CalmPulse" parent="android:Theme.Material.Light.NoActionBar">
-        <!-- Dark window background (HomeCharcoal) so there is never a white flash behind the screens. -->
-        <item name="android:windowBackground">#FF181A1B</item>
+        <!-- Soft light window background (LightBackground) so there is never a bright flash behind the screens. -->
+        <item name="android:windowBackground">#FFE4EAE6</item>
     </style>
 </resources>

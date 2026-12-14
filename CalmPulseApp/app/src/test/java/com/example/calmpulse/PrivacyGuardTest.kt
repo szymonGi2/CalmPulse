@@ -40,6 +40,7 @@ class PrivacyGuardTest {
             "android.permission.FOREGROUND_SERVICE",
             "android.permission.FOREGROUND_SERVICE_MICROPHONE",
             "android.permission.POST_NOTIFICATIONS",
+            "android.permission.VIBRATE", // gentle vibration in quiet mode; no data access
         )
         assertEquals("unexpected permissions: ${declaredPermissions - expected}", expected, declaredPermissions)
     }

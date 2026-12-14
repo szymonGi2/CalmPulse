@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import com.example.calmpulse.model.calmingMessages
 import com.example.calmpulse.ui.navigation.CalmPulseNavHost
 import com.example.calmpulse.ui.navigation.Routes
 import com.example.calmpulse.ui.theme.CalmPulseTheme
@@ -27,7 +28,7 @@ class NavigationUiTest {
     private lateinit var nav: NavHostController
 
     private val calmMeDown = "Calm Me Down Now"
-    private val exit = "I Feel Better (Exit)"
+    private val exit = "Back"
     private val calmDownText = "Take a slow breath"
 
     @Before
@@ -73,7 +74,7 @@ class NavigationUiTest {
         assertEquals(Routes.HOME, route())
     }
 
-    /** Regression: tapping "I Feel Better" twice in a row used to pop Home too and leave a blank white screen. */
+    /** Regression: tapping "Back" twice in a row used to pop Home too and leave a blank white screen. */
     @Test
     fun doubleTapOnExit_neverEmptiesTheBackStack() {
         rule.onNodeWithText(calmMeDown).performClick()
@@ -123,11 +124,30 @@ class NavigationUiTest {
         repeat(15) {
             rule.onNodeWithText(calmMeDown).performClick()
             rule.waitForIdle()
-            rule.onNodeWithText(calmDownText).assertIsDisplayed()
+            // every visit shows the next calming message, so check the one that belongs to this round
+            rule.onNodeWithText(calmingMessages[it % calmingMessages.size].title).assertIsDisplayed()
             rule.onNodeWithText(exit).performClick()
             rule.waitForIdle()
             rule.onNodeWithText(calmMeDown).assertIsDisplayed()
         }
         assertEquals(1, nav.currentBackStack.value.count { it.destination.route == Routes.HOME })
+    }
+
+    @Test
+    fun calmingMessage_isDifferentOnTheNextVisit_andCyclesThroughTheList() {
+        val titles = mutableListOf<String>()
+        repeat(calmingMessages.size + 1) {
+            rule.onNodeWithText(calmMeDown).performClick()
+            rule.waitForIdle()
+            val expected = calmingMessages[it % calmingMessages.size]
+            rule.onNodeWithText(expected.title).assertIsDisplayed()
+            rule.onNodeWithText(expected.subtitle).assertIsDisplayed()
+            titles += expected.title
+            rule.onNodeWithText(exit).performClick()
+            rule.waitForIdle()
+        }
+        // after a full round the first message is back
+        assertEquals(titles.first(), titles.last())
+        assertEquals(calmingMessages.size, titles.dropLast(1).toSet().size)
     }
 }
