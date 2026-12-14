@@ -14,7 +14,9 @@
   - [x] Przycisk w prawym górnym rogu włącza/wyłącza nasłuch (`startListening` / `stopListening`), ikona `unmuted_icon` ↔ `muted_icon`
   - [x] Akcja przycisku ratunkowego: przejście do `CalmDownScreen` (nawigacja `NavHost`)
 - [ ] 3. Tryb wyciszenia z animacją oddechu i DND
-  - [x] `CalmDownScreen`: prosty widok z tekstem i przyciskiem „I Feel Better (Exit)” wracającym do Home
+  - [x] `CalmDownScreen`: widok z tekstem, kołem `BreathingExerciseCircle`, wyborem dźwięk/wibracja (z ikonami) i przyciskiem „Back” wracającym do Home; podział na `CalmDownScreenVM` + `CalmDownScreen` (ADR-014)
+  - [ ] Akcja „Start breathing exercises” i ekran „Before breathing” z makiety
+  - [ ] Dopasować `CalmDownScreenUiTest` / `NavigationUiTest` do nowych napisów
   - [ ] Animacja oddechu (4 s – 4 s – 6 s)
   - [ ] Automatyczne włączanie i przywracanie DND
 - [ ] 4. Foreground Service z obsługą mikrofonu i czujników
