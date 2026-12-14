@@ -1,13 +1,13 @@
 # Postęp prac — CalmPulse
 
-**Aktualny stan:** Projekt Androida (`CalmPulseApp`) założony, motyw Material 3 gotowy, ekran główny w trakcie (animowany blob zależny od poziomu hałasu, przycisk ratunkowy, przycisk wyciszenia). Pomiar hałasu działa (`SoundMeter`, poziom `NoiseLevel` zmienia się z dB) — do sprawdzenia i skalibrowania na prawdziwym urządzeniu.
+**Aktualny stan:** Projekt Androida (`CalmPulseApp`) założony, motyw Material 3 gotowy, ekran główny w trakcie (koło zmieniające rozmiar i kolor wg poziomu hałasu, przycisk ratunkowy, przycisk wyciszenia). Pomiar hałasu działa (`SoundMeter`, poziom `NoiseLevel` zmienia się z dB) — do sprawdzenia i skalibrowania na prawdziwym urządzeniu.
 **Następny krok:** test na urządzeniu i kalibracja `CALIBRATION_OFFSET_DB` oraz progów dB; potem selektor czułości i tryb wyciszenia.
 
 ## Checklista MVP
 - [x] 1. Konfiguracja projektu i motywu Material 3 (paleta w `Color.kt`, typografia Roboto w `Type.kt`, motyw tylko ciemny)
 - [ ] 2. Ekran główny z pulsującym wskaźnikiem i przyciskiem ratunkowym
   - [x] Tytuł i okrągły przycisk wyciszenia (48 dp, ikona `unmuted_icon`)
-  - [x] Animowany blob (`SensitivityBlob`) — rozmiar i kolor zależne od `NoiseLevel`
+  - [x] Koło (`NoiseCircle`) — rozmiar i kolor zależne od `NoiseLevel` (zastąpiło animowany blob)
   - [x] Przycisk „Calm Me Down Now” (wygląd; brak akcji)
   - [x] `HomeScreen` / `HomeContent` (state hoisting) + podglądy
   - [ ] Selektor czułości Low / Medium / High (+ zapis w DataStore)

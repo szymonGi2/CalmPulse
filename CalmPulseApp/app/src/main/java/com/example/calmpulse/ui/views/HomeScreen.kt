@@ -165,7 +165,7 @@ fun HomeContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            SensitivityBlob(level = uiState.noiseLevel)
+            NoiseCircle(level = uiState.noiseLevel)
         }
     }
 }

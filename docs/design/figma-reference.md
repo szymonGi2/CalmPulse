@@ -7,7 +7,7 @@ Plik: `docs/design/figma-reference.png` (obie makiety obok siebie).
 ## Ekran 1: Home („CalmPulse”)
 Tło `HomeCharcoal`. Układ pionowy, od góry:
 1. **Pasek górny:** tytuł „CalmPulse” po lewej, okrągły przycisk wyciszenia (48 dp) po prawej. W makiecie widać stan wyciszony (przekreślony głośnik); stan „unmuted” to osobna ikona (`unmuted_icon`).
-2. **Centralna „kula” ze statusem:** nieregularny, organiczny kształt (blob, nie koło), z wypełnieniem gradientowym w odcieniach szałwii, cienkim obrysem `MutedSage` i miękką poświatą (`SageHalo`). W środku: „Calm Environment” (duży tekst) oraz pod nim „Sound: Low • Light: Pocket mode” (mały, Regular).
+2. **Centralna „kula” ze statusem:** na makiecie nieregularny, organiczny kształt (blob) z gradientem, obrysem i poświatą — **w aplikacji uproszczony do zwykłego koła** w jednym kolorze (ADR-013). W środku: „Calm Environment” (duży tekst) oraz pod nim „Sound: Low • Light: Pocket mode” (mały, Regular).
 3. **Sensitivity:** mała etykieta, pod nią poziomy segmentowany przełącznik w kształcie pigułki: `Low | ✓ Medium | High`. Zaznaczona opcja ma wypełnienie `MutedSage`, ciemny tekst i ptaszek. Pozostałe opcje to jasny tekst na ciemnym tle z obrysem kontrolki.
 4. **Przycisk „Calm Me Down Now”:** pełna szerokość, pigułka w `SoftTerracotta`, płaski (bez cienia), tekst `DarkTerracottaInk`. Padding tekstu: 95 dp poziomo / 19 dp pionowo (potwierdzone przez użytkownika).
 
