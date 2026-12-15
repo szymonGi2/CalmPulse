@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
@@ -47,7 +50,7 @@ import com.example.calmpulse.viewmodel.CalmPulseViewModel
 
 /** Stateful entry point: collects the UI state from the [viewModel] and passes it down. */
 @Composable
-fun HomeScreen(viewModel: CalmPulseViewModel, onCalmMeDown: () -> Unit) {
+fun HomeScreen(viewModel: CalmPulseViewModel, onCalmMeDown: () -> Unit, onFeelUnwellHere: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -62,6 +65,7 @@ fun HomeScreen(viewModel: CalmPulseViewModel, onCalmMeDown: () -> Unit) {
     HomeContent(
         uiState = uiState,
         onCalmMeDown = onCalmMeDown,
+        onFeelUnwellHere = onFeelUnwellHere,
         onToggleListening = {
             when {
                 uiState.isListening -> viewModel.stopListening()
@@ -86,6 +90,7 @@ fun HomeContent(
     uiState: CalmPulseUiState,
     onCalmMeDown: () -> Unit = {},
     onToggleListening: () -> Unit = {},
+    onFeelUnwellHere: () -> Unit = {},
 ) {
     Scaffold(
         containerColor = MaterialTheme.calmColors.background,
@@ -144,13 +149,13 @@ fun HomeContent(
         },
 
         bottomBar = {
-            Box(){
+            Column {
                 Button(
                     onClick = onCalmMeDown,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 20.dp)
-                        .padding(bottom = 36.dp),
+                        .padding(bottom = 12.dp),
                     shape = CircleShape,
                     contentPadding = PaddingValues(horizontal = 95.dp, vertical = 19.dp),
                     elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
@@ -163,6 +168,25 @@ fun HomeContent(
                         text = "Calm Me Down Now",
                         style = MaterialTheme.typography.titleMedium,
                         color = DarkTerracottaInk
+                    )
+                }
+
+                // Only the button for now. Later it will open Google Maps with the nearest quiet place
+                // (park, library, quiet cafe) - see the to-do list in docs/PROGRESS.md.
+                OutlinedButton(
+                    onClick = onFeelUnwellHere,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp)
+                        .padding(bottom = 36.dp),
+                    shape = CircleShape,
+                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 19.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.calmColors.outline),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.calmColors.textSecondary)
+                ) {
+                    Text(
+                        text = "I Don't Feel Good Here",
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 }
             }

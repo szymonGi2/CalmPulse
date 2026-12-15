@@ -151,3 +151,10 @@ Nowe wpisy dopisujemy na końcu, numerując kolejno. Format: Kontekst → Decyzj
 - **Kontekst:** Sama ikona (głośnik / przekreślony głośnik) nie mówi jednoznacznie, czy aplikacja teraz słucha. Dla osób neuroatypowych komunikat ma być prosty i oczywisty.
 - **Decyzja:** Na ekranie głównym, w prawym górnym rogu, przed przyciskiem wyciszenia jest mały napis (`labelMedium`, kolor `textSecondary`): „Listening” gdy mikrofon jest włączony, „Muted” gdy nie. Napis zmienia się razem z ikoną, bez animacji. Opis dla czytników ekranu na przycisku zostaje bez zmian.
 - **Konsekwencje:** Stan nasłuchu jest czytelny bez znajomości ikon, a napis działa w obu motywach (kolor z `calmColors`). Wybrałem „Muted” zamiast „Not listening”, bo pasuje do przycisku „mute” i jest krótsze; zmiana to jedna linijka w `HomeContent`.
+
+## ADR-022: Przycisk „I don't feel good here” (na razie bez akcji)
+- **Status:** Zaakceptowana (funkcja do zrobienia)
+- **Data:** 2026-12-15
+- **Kontekst:** Gdy otoczenie jest nie do zniesienia, samo wyciszenie w aplikacji może nie wystarczyć — użytkownik może chcieć pójść w spokojniejsze miejsce. Plan: po kliknięciu otworzyć Google Maps z wyszukaniem najbliższego parku, biblioteki lub cichej kafejki.
+- **Decyzja:** Na ekranie głównym pod „Calm Me Down Now” jest drugi przycisk „I don't feel good here” (obrys, bez wypełnienia — jedyną akcją w kolorze akcentu zostaje „Calm Me Down Now”). `HomeContent` ma parametr `onFeelUnwellHere` z pustą wartością domyślną, do którego później podepniemy akcję; `HomeScreen` go jeszcze nie przekazuje. Funkcja jest w to-do w `docs/PROGRESS.md`.
+- **Konsekwencje:** Kliknięcie nic nie robi, a ekran pozostaje używalny (pokryte testem UI). Przy implementacji trzeba zachować zasadę prywatności: otwarcie Map przez intencję `geo:` nie wymaga uprawnień sieci ani lokalizacji w naszej aplikacji (lokalizację zna aplikacja Mapy), więc `PrivacyGuardTest` powinien dalej przechodzić; nie dodajemy żadnych bibliotek Google ani kluczy API.
