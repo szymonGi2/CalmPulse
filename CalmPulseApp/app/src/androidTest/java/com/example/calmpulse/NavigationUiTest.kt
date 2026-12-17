@@ -150,4 +150,30 @@ class NavigationUiTest {
         assertEquals(titles.first(), titles.last())
         assertEquals(calmingMessages.size, titles.dropLast(1).toSet().size)
     }
+
+    @Test
+    fun feelUnwell_opensThePlaceList_andBackReturnsHome() {
+        rule.onNodeWithText("I Don't Feel Good Here").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Where do you want to go?").assertIsDisplayed()
+        assertEquals(Routes.SELECT_LOCATION, route())
+
+        rule.onNodeWithText(exit).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText(calmMeDown).assertIsDisplayed()
+        assertEquals(Routes.HOME, route())
+    }
+
+    @Test
+    fun feelUnwell_doubleTap_opensOnlyOnePlaceList() {
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("I Don't Feel Good Here").performClick()
+        rule.onNodeWithText("I Don't Feel Good Here").performClick()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(1, entries(Routes.SELECT_LOCATION))
+        rule.onNodeWithText(exit).performClick()
+        rule.waitForIdle()
+        assertEquals(Routes.HOME, route())
+    }
 }

@@ -145,13 +145,13 @@ class HomeScreenUiTest {
         rule.onNodeWithText("Muted").assertIsDisplayed()
     }
 
-    // --- "I don't feel good here" (button only; the Google Maps action comes later) ---
+    // --- "I Don't Feel Good Here" (the button leads to the place list, see NavigationUiTest) ---
 
     @Test
     fun feelUnwellButton_isShownNextToTheMainAction_andIsComfortablyBig() {
         setHome()
         rule.onNodeWithText("Calm Me Down Now").assertIsDisplayed()
-        rule.onNodeWithText("I don't feel good here").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        rule.onNodeWithText("I Don't Feel Good Here").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
     }
 
     @Test
@@ -163,7 +163,7 @@ class HomeScreenUiTest {
                 HomeContent(CalmPulseUiState(), onCalmMeDown = { calmMeDown++ }, onFeelUnwellHere = { unwell++ })
             }
         }
-        rule.onNodeWithText("I don't feel good here").performClick()
+        rule.onNodeWithText("I Don't Feel Good Here").performClick()
         assertEquals(1, unwell)
         assertEquals(0, calmMeDown)
     }
@@ -171,7 +171,7 @@ class HomeScreenUiTest {
     @Test
     fun feelUnwellButton_doesNothingYet_andTheScreenStaysUsable() {
         setHome() // default callback is empty: tapping must not crash or change the screen
-        rule.onNodeWithText("I don't feel good here").performClick()
+        rule.onNodeWithText("I Don't Feel Good Here").performClick()
         rule.onNodeWithText("Calm Me Down Now").assertIsDisplayed()
         rule.onNodeWithText("CalmPulse").assertIsDisplayed()
     }

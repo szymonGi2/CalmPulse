@@ -1,7 +1,10 @@
 package com.example.calmpulse.viewmodel
 
 import android.app.Application
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Build
@@ -14,6 +17,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.calmpulse.R
 import com.example.calmpulse.model.CalmingMessage
+import com.example.calmpulse.model.QuietPlaces
 import com.example.calmpulse.model.calmingMessages
 import com.example.calmpulse.model.NoiseLevel
 import com.example.calmpulse.model.NoiseMonitor
@@ -94,6 +98,7 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
 
     private companion object {
         const val FINISH_MESSAGE_MS = 3_000L
+        const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
 
         // Vibration pattern, repeated until stopped: wait 0 ms, vibrate 700 ms at a low strength (60 of 255),
         // pause 300 ms. The short pause keeps it feeling continuous (a long pause felt like "it vibrated once").
@@ -269,5 +274,30 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
         stopVibration() // never leave the phone vibrating after the ViewModel is gone
         stopRain()
         super.onCleared()
+    }
+
+    // --- Quiet places (opens Google Maps) ---
+
+    /**
+     * Opens Google Maps with a search for [place] around the user. Only the search phrase leaves the app; Maps
+     * itself knows where the user is, so this needs no location or network permission.
+     * Falls back to the browser when there is no Maps app, and does nothing (no crash) when there is no browser.
+     */
+    fun openQuietPlace(place: QuietPlaces) {
+        val app = getApplication<Application>()
+        val mapsApp = Intent(Intent.ACTION_VIEW, Uri.parse(place.getGeo()))
+            .setPackage(GOOGLE_MAPS_PACKAGE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) // started from the application context
+        val browser = Intent(Intent.ACTION_VIEW, Uri.parse(place.getWebUrl()))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            app.startActivity(mapsApp)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                app.startActivity(browser)
+            } catch (_: ActivityNotFoundException) {
+                // Nothing can show a map on this device; staying on the screen is the calmest reaction.
+            }
+        }
     }
 }
