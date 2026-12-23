@@ -1,5 +1,7 @@
 package com.example.calmpulse
 
+import com.example.calmpulse.model.BreathingText
+import com.example.calmpulse.R
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertHeightIsAtLeast
@@ -22,7 +24,10 @@ import org.junit.Rule
 import org.junit.Test
 
 class CalmDownScreenUiTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val english = EnglishDeviceRule()
+
+    @get:Rule(order = 1)
     val rule = createComposeRule()
 
     private fun show(
@@ -52,7 +57,7 @@ class CalmDownScreenUiTest {
 
     @Test
     fun showsTheMessageFromTheState() {
-        show(CalmPulseUiState(calmingMessage = CalmingMessage("You are enough", "Just as you are, right now.")))
+        show(CalmPulseUiState(calmingMessage = CalmingMessage(R.string.calm_title_2, R.string.calm_subtitle_2)))
         rule.onNodeWithText("You are enough").assertIsDisplayed()
         rule.onNodeWithText("Just as you are, right now.").assertIsDisplayed()
         rule.onNodeWithText("Take a slow breath").assertDoesNotExist()
@@ -65,8 +70,8 @@ class CalmDownScreenUiTest {
         calmingMessages.forEach { message ->
             current.value = CalmPulseUiState(calmingMessage = message)
             rule.waitForIdle()
-            rule.onNodeWithText(message.title).assertIsDisplayed()
-            rule.onNodeWithText(message.subtitle).assertIsDisplayed()
+            rule.onNodeWithText(str(message.titleRes)).assertIsDisplayed()
+            rule.onNodeWithText(str(message.subtitleRes)).assertIsDisplayed()
         }
     }
 
@@ -110,7 +115,7 @@ class CalmDownScreenUiTest {
 
     @Test
     fun theCircleShowsTheCurrentCue() {
-        show(CalmPulseUiState(isBreathing = true, circleString = "Breathe in... 3s", breathScale = 1f))
+        show(CalmPulseUiState(isBreathing = true, circleText = BreathingText.Phase(R.string.breathing_in, 3), breathScale = 1f))
         rule.onNodeWithText("Breathe in... 3s").assertIsDisplayed()
     }
 

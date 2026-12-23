@@ -64,6 +64,8 @@ import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
+import androidx.compose.ui.res.stringResource
+import com.example.calmpulse.R
 
 // Calm, subtle motion only (see docs/skills/autism-ux-guidelines.md): one full morph cycle takes 11 s.
 private const val MORPH_CYCLE_MS = 11_000
@@ -129,8 +131,8 @@ private fun animatedColor(target: Color): State<Color> =
 fun SensitivityBlob(
     modifier: Modifier = Modifier,
     level: NoiseLevel = NoiseLevel.CALM,
-    title: String = level.title,
-    details: String = "Sound: ${level.soundLabel}",
+    title: String = stringResource(level.titleRes),
+    details: String = stringResource(R.string.noise_sound_format, stringResource(level.soundLabelRes)),
     size: Dp = 300.dp,
 ) {
     val context = LocalContext.current

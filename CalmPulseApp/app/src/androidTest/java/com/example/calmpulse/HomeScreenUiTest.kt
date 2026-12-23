@@ -1,5 +1,6 @@
 package com.example.calmpulse
 
+import com.example.calmpulse.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,7 +22,10 @@ import org.junit.Rule
 import org.junit.Test
 
 class HomeScreenUiTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val english = EnglishDeviceRule()
+
+    @get:Rule(order = 1)
     val rule = createComposeRule()
 
     private fun setHome(
@@ -49,8 +53,8 @@ class HomeScreenUiTest {
         NoiseLevel.entries.forEach { level ->
             state = CalmPulseUiState(noiseLevel = level,)
             rule.waitForIdle()
-            rule.onNodeWithText(level.title).assertIsDisplayed()
-            rule.onNodeWithText("Sound: ${level.soundLabel}").assertIsDisplayed()
+            rule.onNodeWithText(str(level.titleRes)).assertIsDisplayed()
+            rule.onNodeWithText(str(R.string.noise_sound_format, str(level.soundLabelRes))).assertIsDisplayed()
         }
     }
 
@@ -65,7 +69,7 @@ class HomeScreenUiTest {
         }
         state = CalmPulseUiState(noiseLevel = NoiseLevel.LOUD,)
         rule.waitForIdle()
-        rule.onNodeWithText(NoiseLevel.LOUD.title).assertIsDisplayed()
+        rule.onNodeWithText(str(NoiseLevel.LOUD.titleRes)).assertIsDisplayed()
     }
 
     @Test
@@ -174,5 +178,27 @@ class HomeScreenUiTest {
         rule.onNodeWithText("I Don't Feel Good Here").performClick()
         rule.onNodeWithText("Calm Me Down Now").assertIsDisplayed()
         rule.onNodeWithText("CalmPulse").assertIsDisplayed()
+    }
+
+    // --- Settings button ---
+
+    @Test
+    fun settingsButton_isShown_hasAName_andIsComfortablyBig() {
+        setHome()
+        rule.onNodeWithContentDescription(str(R.string.settings_open)).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun settingsButton_callsItsOwnCallback_only() {
+        var settings = 0
+        var listening = 0
+        rule.setContent {
+            CalmPulseTheme {
+                HomeContent(CalmPulseUiState(), onToggleListening = { listening++ }, onOpenSettings = { settings++ })
+            }
+        }
+        rule.onNodeWithContentDescription(str(R.string.settings_open)).performClick()
+        assertEquals(1, settings)
+        assertEquals(0, listening)
     }
 }

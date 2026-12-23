@@ -1,5 +1,8 @@
 package com.example.calmpulse.model
 
+import androidx.annotation.StringRes
+import com.example.calmpulse.R
+
 /**
  * Fixed noise levels, from quietest to loudest.
  *
@@ -8,18 +11,20 @@ package com.example.calmpulse.model
  *
  * The thresholds are independent from the user's sensitivity setting (Low / Medium / High); sensitivity decides
  * when the app *reacts*, the level only describes how loud the environment is.
+ *
+ * [titleRes] and [soundLabelRes] are string resources (translated), never literal texts.
  */
 enum class NoiseLevel(
-    val title: String,
-    val soundLabel: String,
+    @StringRes val titleRes: Int,
+    @StringRes val soundLabelRes: Int,
     val minDb: Float,
     val sizeFactor: Float,
 ) {
-    QUIET(title = "Quiet Environment", soundLabel = "Very low", minDb = 0f, sizeFactor = 0.74f),
-    CALM(title = "Calm Environment", soundLabel = "Low", minDb = 35f, sizeFactor = 0.82f),
-    MODERATE(title = "Lively Environment", soundLabel = "Moderate", minDb = 55f, sizeFactor = 0.90f),
-    LOUD(title = "Loud Environment", soundLabel = "High", minDb = 70f, sizeFactor = 0.96f),
-    VERY_LOUD(title = "Very Loud Environment", soundLabel = "Very high", minDb = 85f, sizeFactor = 1.00f);
+    QUIET(titleRes = R.string.noise_quiet_title, soundLabelRes = R.string.noise_quiet_sound, minDb = 0f, sizeFactor = 0.74f),
+    CALM(titleRes = R.string.noise_calm_title, soundLabelRes = R.string.noise_calm_sound, minDb = 35f, sizeFactor = 0.82f),
+    MODERATE(titleRes = R.string.noise_moderate_title, soundLabelRes = R.string.noise_moderate_sound, minDb = 55f, sizeFactor = 0.90f),
+    LOUD(titleRes = R.string.noise_loud_title, soundLabelRes = R.string.noise_loud_sound, minDb = 70f, sizeFactor = 0.96f),
+    VERY_LOUD(titleRes = R.string.noise_loud_title, soundLabelRes = R.string.noise_loud_sound, minDb = 85f, sizeFactor = 1.00f);
 
     /** True from [LOUD] upwards - the levels that trigger the "it is loud" notification. */
     val isLoud: Boolean get() = ordinal >= LOUD.ordinal
