@@ -26,6 +26,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import java.util.Locale
 
 /**
  * Foreground Service that keeps [NoiseMonitor] measuring while the app is in the background.
@@ -93,8 +94,8 @@ class NoiseMonitorService : Service() {
         // Gentle on purpose (docs/skills/autism-ux-guidelines.md): no sound, only a short soft vibration.
         manager.createNotificationChannel(
             NotificationChannelCompat.Builder(ALERT_CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
-                .setName("Loud environment")
-                .setDescription("A single, quiet reminder when the noise around you gets loud")
+                .setName(getString(R.string.notif_alert_channel_name))
+                .setDescription(getString(R.string.notif_alert_channel_description))
                 .setShowBadge(false)
                 .setSound(null, null)
                 .setVibrationEnabled(true)
@@ -104,8 +105,8 @@ class NoiseMonitorService : Service() {
 
         val notification = NotificationCompat.Builder(this, ALERT_CHANNEL_ID)
             .setSmallIcon(R.drawable.unmuted_icon)
-            .setContentTitle("It is getting loud around you")
-            .setContentText("Noise level: ${level.soundLabel.lowercase()}. A quiet break may help.")
+            .setContentTitle(getString(R.string.notif_alert_title))
+            .setContentText(getString(R.string.notif_alert_text, getString(level.soundLabelRes).lowercase(Locale.getDefault())))
             .setColor(0xFFD4A373.toInt()) // SoftTerracotta
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setOnlyAlertOnce(true)
@@ -128,8 +129,8 @@ class NoiseMonitorService : Service() {
 
     private fun createChannel() {
         val channel = NotificationChannelCompat.Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_LOW)
-            .setName("Noise monitoring")
-            .setDescription("Shown while CalmPulse listens to the noise level in the background")
+            .setName(getString(R.string.notif_channel_name))
+            .setDescription(getString(R.string.notif_channel_description))
             .setShowBadge(false)
             .setSound(null, null)
             .setVibrationEnabled(false)
@@ -139,8 +140,8 @@ class NoiseMonitorService : Service() {
 
     private fun buildNotification() = NotificationCompat.Builder(this, CHANNEL_ID)
         .setSmallIcon(R.drawable.unmuted_icon)
-        .setContentTitle("CalmPulse is watching over the noise level")
-        .setContentText("Sound is measured on your phone only and never recorded.")
+        .setContentTitle(getString(R.string.notif_title))
+        .setContentText(getString(R.string.notif_text))
         .setOngoing(true)
         .setSilent(true)
         .setOnlyAlertOnce(true)
@@ -152,7 +153,7 @@ class NoiseMonitorService : Service() {
             )
         )
         .addAction(
-            0, "Stop",
+            0, getString(R.string.notif_stop),
             PendingIntent.getService(
                 this, 1,
                 Intent(this, NoiseMonitorService::class.java).setAction(ACTION_STOP),

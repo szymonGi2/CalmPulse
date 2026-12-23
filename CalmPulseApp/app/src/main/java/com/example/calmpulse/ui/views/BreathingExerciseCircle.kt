@@ -1,5 +1,7 @@
 package com.example.calmpulse.ui.views
 
+import com.example.calmpulse.R
+import androidx.compose.ui.res.stringResource
 import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -39,7 +41,7 @@ import com.example.calmpulse.ui.theme.calmColors
 @Composable
 fun BreathingExerciseCircle(
     modifier: Modifier = Modifier,
-    text: String = "Breathe In... 4s",
+    text: String,
     size: Dp = 300.dp,
     breathScale: Float = 0f,
     animationMillis: Int = 600,
@@ -98,7 +100,7 @@ private const val MIN_SCALE = 0.8f
 private fun BreathingExerciseCircleEmptyPreview() {
     CalmPulseTheme {
         Box(Modifier.background(MaterialTheme.calmColors.background).padding(24.dp), contentAlignment = Alignment.Center) {
-            BreathingExerciseCircle(text = "Guided Breathing", breathScale = 0f)
+            BreathingExerciseCircle(text = stringResource(R.string.breathing_idle), breathScale = 0f)
         }
     }
 }
@@ -109,7 +111,7 @@ private fun BreathingExerciseCircleEmptyPreview() {
 private fun BreathingExerciseCircleFullPreview() {
     CalmPulseTheme {
         Box(Modifier.background(MaterialTheme.calmColors.background).padding(24.dp), contentAlignment = Alignment.Center) {
-            BreathingExerciseCircle(text = "Hold... 4s", breathScale = 1f)
+            BreathingExerciseCircle(text = stringResource(R.string.breathing_hold, 4), breathScale = 1f)
         }
     }
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Languages of the app (Android 13+ lists them under Settings > Apps > CalmPulse > Language).
+     The first resource set (values/) is English, which is also the fallback for every other system language. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="de" />
+    <locale android:name="es" />
+    <locale android:name="fr" />
+    <locale android:name="pl" />
+    <locale android:name="pt" />
+</locale-config>

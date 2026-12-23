@@ -12,6 +12,13 @@
   - [x] `HomeScreen` / `HomeContent` (state hoisting) + podglądy
   - [ ] Selektor czułości Low / Medium / High (+ zapis w DataStore)
   - [x] Napis „Listening” / „Muted” obok przycisku wyciszenia, żeby stan nasłuchu był zrozumiały bez zgadywania ikony (ADR-021)
+  - [x] Przycisk „I don't feel good here” pod „Calm Me Down Now” (tylko wygląd, bez akcji; ADR-022)
+  - [x] „I Don't Feel Good Here” → `LocationSelectScreen` („Where do you want to go?”, lista `QuietPlaces`: Library, Park, Quiet Cafe, Museum, Botanical Garden) → Google Maps z wyszukiwaniem `geo:0,0?q=<fraza>` najbliżej użytkownika, z awaryjnym otwarciem w przeglądarce (ADR-023); lista miejsc jako karty z ikoną i opisem (ADR-024)
+  - [x] Języki: angielski (domyślny), niemiecki, hiszpański, francuski, polski, portugalski; język wg ustawień systemu, inne języki → angielski; wybór języka aplikacji w ustawieniach Androida 13+ (ADR-025)
+  - [x] Ustawienia: ikona na ekranie głównym → `SettingsScreen` (karta „Mikrofon i powiadomienia” → `PrivacyInfoScreen`, lista języków z „język systemu”) (ADR-026)
+  - [ ] Sprawdzić wybór języka na prawdziwym Androidzie 12 lub starszym (gałąź z preferencjami i `AppLocale.wrap` nie była uruchamiana)
+  - [ ] Dać tłumaczenia do sprawdzenia osobom znającym dany język (zwłaszcza uspokajające teksty); ewentualnie osobny `values-pt-rPT`
+  - [ ] Dopracować frazy wyszukiwania na prawdziwym telefonie (np. „quiet cafe” vs „cafe”) i ewentualnie dodać kolejne miejsca w enumie `QuietPlaces`
   - [x] Przycisk w prawym górnym rogu włącza/wyłącza nasłuch (`startListening` / `stopListening`), ikona `unmuted_icon` ↔ `muted_icon`
   - [x] Akcja przycisku ratunkowego: przejście do `CalmDownScreen` (nawigacja `NavHost`)
 - [ ] 3. Tryb wyciszenia z animacją oddechu i DND
@@ -36,8 +43,8 @@
   - [ ] Test w tle na prawdziwym urządzeniu (Android 12+, 14+)
 
 ## Testy
-- [x] Jednostkowe (JVM, 59): `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
-- [x] Instrumentalne / UI (Compose, 47, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
+- [x] Jednostkowe (JVM, 84): `QuietPlacesTest` (adresy `geo:` i przeglądarkowy, kodowanie), `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
+- [x] Instrumentalne / UI (Compose, 86, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
 - [ ] Testy na prawdziwym telefonie i w tle (Doze, oszczędzanie baterii), kalibracja dB względem miernika
 - Uruchamianie: `./gradlew :app:testDebugUnitTest`; UI: `ANDROID_SERIAL=<emulator> ./gradlew :app:connectedDebugAndroidTest` (ustaw serial, żeby nie dotykać telefonu — po testach aplikacja jest odinstalowywana)
 

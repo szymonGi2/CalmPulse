@@ -1,7 +1,10 @@
 package com.example.calmpulse.viewmodel
 
 import android.app.Application
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.Build
@@ -10,14 +13,19 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.calmpulse.R
+import com.example.calmpulse.model.BreathingText
 import com.example.calmpulse.model.CalmingMessage
+import com.example.calmpulse.model.QuietPlaces
 import com.example.calmpulse.model.calmingMessages
 import com.example.calmpulse.model.NoiseLevel
 import com.example.calmpulse.model.NoiseMonitor
 import com.example.calmpulse.model.SoothingOption
+import com.example.calmpulse.model.mapsGeoUri
+import com.example.calmpulse.model.mapsWebUrl
 import com.example.calmpulse.service.NoiseMonitorService
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -44,7 +52,7 @@ data class CalmPulseUiState(
     var secondsLeft: Int = 3,
     var isFinishedCounting: Boolean = false,
 
-    var circleString: String = "Guided Breathing",
+    var circleText: BreathingText = BreathingText.Idle,
 
     /** Target size of the breathing circles: 0 = small (lungs empty), 1 = large (lungs full). The UI animates to it. */
     val breathScale: Float = 0f,
@@ -94,6 +102,7 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
 
     private companion object {
         const val FINISH_MESSAGE_MS = 3_000L
+        const val GOOGLE_MAPS_PACKAGE = "com.google.android.apps.maps"
 
         // Vibration pattern, repeated until stopped: wait 0 ms, vibrate 700 ms at a low strength (60 of 255),
         // pause 300 ms. The short pause keeps it feeling continuous (a long pause felt like "it vibrated once").
@@ -112,34 +121,34 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
             _uiState.update { it.copy(isBreathing = true, isFinishedCounting = false) }
 
             for (time in startSeconds downTo 1) {
-                _uiState.update { it.copy(secondsLeft = time, circleString = time.toString()) }
+                _uiState.update { it.copy(secondsLeft = time, circleText = BreathingText.Countdown(time)) }
                 delay(1000.milliseconds)
             }
             _uiState.update { it.copy(secondsLeft = 0, isFinishedCounting = true) }
 
             val state = _uiState.value
             repeat(cycles) {
-                showPhase("Breathe in", state.inhaleDuration, breathScale = 1f)
-                showPhase("Hold", state.waitDuration, breathScale = 1f)
-                showPhase("Breathe out", state.breatheOutDuration, breathScale = 0f)
-                showPhase("Hold", state.waitDuration, breathScale = 0f)
+                showPhase(R.string.breathing_in, state.inhaleDuration, breathScale = 1f)
+                showPhase(R.string.breathing_hold, state.waitDuration, breathScale = 1f)
+                showPhase(R.string.breathing_out, state.breatheOutDuration, breathScale = 0f)
+                showPhase(R.string.breathing_hold, state.waitDuration, breathScale = 0f)
             }
 
             // Finished: a short, calm confirmation for 3 s (the Start button is available again), then back to the idle text.
-            _uiState.update { it.copy(isBreathing = false, circleString = "Great job, you did well!") }
+            _uiState.update { it.copy(isBreathing = false, circleText = BreathingText.Done) }
             delay(FINISH_MESSAGE_MS.milliseconds)
             resetBreathing()
         }
     }
 
     /**
-     * Shows "[label]... 4s", "[label]... 3s" ... for [seconds] seconds in the circle. At the start of the phase the
+     * Shows "[label]... 4s", "[label]... 3s" ... for [seconds] seconds in the circle ([label] is a string resource). At the start of the phase the
      * circles are told to move to [breathScale]; they take the whole phase to get there (a hold keeps the size).
      */
-    private suspend fun showPhase(label: String, seconds: Int, breathScale: Float) {
+    private suspend fun showPhase(@StringRes label: Int, seconds: Int, breathScale: Float) {
         _uiState.update { it.copy(breathScale = breathScale, breathAnimMs = seconds * 1000) }
         for (time in seconds downTo 1) {
-            _uiState.update { it.copy(circleString = "$label... ${time}s") }
+            _uiState.update { it.copy(circleText = BreathingText.Phase(label, time)) }
             delay(1000.milliseconds)
         }
     }
@@ -151,7 +160,7 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
 
     private fun resetBreathing() {
         _uiState.update {
-            it.copy(isBreathing = false, secondsLeft = 3, isFinishedCounting = false, circleString = "Guided Breathing",
+            it.copy(isBreathing = false, secondsLeft = 3, isFinishedCounting = false, circleText = BreathingText.Idle,
                 breathScale = 0f, breathAnimMs = 600)
         }
     }
@@ -269,5 +278,31 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
         stopVibration() // never leave the phone vibrating after the ViewModel is gone
         stopRain()
         super.onCleared()
+    }
+
+    // --- Quiet places (opens Google Maps) ---
+
+    /**
+     * Opens Google Maps with a search for [place] around the user. Only the search phrase leaves the app; Maps
+     * itself knows where the user is, so this needs no location or network permission.
+     * Falls back to the browser when there is no Maps app, and does nothing (no crash) when there is no browser.
+     */
+    fun openQuietPlace(place: QuietPlaces) {
+        val app = getApplication<Application>()
+        val query = app.getString(place.queryRes) // in the language of the phone
+        val mapsApp = Intent(Intent.ACTION_VIEW, Uri.parse(mapsGeoUri(query)))
+            .setPackage(GOOGLE_MAPS_PACKAGE)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) // started from the application context
+        val browser = Intent(Intent.ACTION_VIEW, Uri.parse(mapsWebUrl(query)))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        try {
+            app.startActivity(mapsApp)
+        } catch (_: ActivityNotFoundException) {
+            try {
+                app.startActivity(browser)
+            } catch (_: ActivityNotFoundException) {
+                // Nothing can show a map on this device; staying on the screen is the calmest reaction.
+            }
+        }
     }
 }

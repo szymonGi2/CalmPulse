@@ -1,5 +1,6 @@
 package com.example.calmpulse
 
+import com.example.calmpulse.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -21,7 +22,10 @@ import org.junit.Rule
 import org.junit.Test
 
 class HomeScreenUiTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val english = EnglishDeviceRule()
+
+    @get:Rule(order = 1)
     val rule = createComposeRule()
 
     private fun setHome(
@@ -49,8 +53,8 @@ class HomeScreenUiTest {
         NoiseLevel.entries.forEach { level ->
             state = CalmPulseUiState(noiseLevel = level,)
             rule.waitForIdle()
-            rule.onNodeWithText(level.title).assertIsDisplayed()
-            rule.onNodeWithText("Sound: ${level.soundLabel}").assertIsDisplayed()
+            rule.onNodeWithText(str(level.titleRes)).assertIsDisplayed()
+            rule.onNodeWithText(str(R.string.noise_sound_format, str(level.soundLabelRes))).assertIsDisplayed()
         }
     }
 
@@ -65,7 +69,7 @@ class HomeScreenUiTest {
         }
         state = CalmPulseUiState(noiseLevel = NoiseLevel.LOUD,)
         rule.waitForIdle()
-        rule.onNodeWithText(NoiseLevel.LOUD.title).assertIsDisplayed()
+        rule.onNodeWithText(str(NoiseLevel.LOUD.titleRes)).assertIsDisplayed()
     }
 
     @Test
@@ -143,5 +147,58 @@ class HomeScreenUiTest {
         rule.onNodeWithContentDescription("Listening - tap to mute").performClick()
         rule.waitForIdle()
         rule.onNodeWithText("Muted").assertIsDisplayed()
+    }
+
+    // --- "I Don't Feel Good Here" (the button leads to the place list, see NavigationUiTest) ---
+
+    @Test
+    fun feelUnwellButton_isShownNextToTheMainAction_andIsComfortablyBig() {
+        setHome()
+        rule.onNodeWithText("Calm Me Down Now").assertIsDisplayed()
+        rule.onNodeWithText("I Don't Feel Good Here").assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun feelUnwellButton_callsItsOwnCallback_notTheCalmMeDownOne() {
+        var calmMeDown = 0
+        var unwell = 0
+        rule.setContent {
+            CalmPulseTheme {
+                HomeContent(CalmPulseUiState(), onCalmMeDown = { calmMeDown++ }, onFeelUnwellHere = { unwell++ })
+            }
+        }
+        rule.onNodeWithText("I Don't Feel Good Here").performClick()
+        assertEquals(1, unwell)
+        assertEquals(0, calmMeDown)
+    }
+
+    @Test
+    fun feelUnwellButton_doesNothingYet_andTheScreenStaysUsable() {
+        setHome() // default callback is empty: tapping must not crash or change the screen
+        rule.onNodeWithText("I Don't Feel Good Here").performClick()
+        rule.onNodeWithText("Calm Me Down Now").assertIsDisplayed()
+        rule.onNodeWithText("CalmPulse").assertIsDisplayed()
+    }
+
+    // --- Settings button ---
+
+    @Test
+    fun settingsButton_isShown_hasAName_andIsComfortablyBig() {
+        setHome()
+        rule.onNodeWithContentDescription(str(R.string.settings_open)).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+    }
+
+    @Test
+    fun settingsButton_callsItsOwnCallback_only() {
+        var settings = 0
+        var listening = 0
+        rule.setContent {
+            CalmPulseTheme {
+                HomeContent(CalmPulseUiState(), onToggleListening = { listening++ }, onOpenSettings = { settings++ })
+            }
+        }
+        rule.onNodeWithContentDescription(str(R.string.settings_open)).performClick()
+        assertEquals(1, settings)
+        assertEquals(0, listening)
     }
 }

@@ -1,5 +1,6 @@
 package com.example.calmpulse
 
+import com.example.calmpulse.model.BreathingText
 import android.app.Application
 import android.os.Vibrator
 import androidx.lifecycle.ViewModelProvider
@@ -126,12 +127,12 @@ class CalmPulseViewModelInstrumentedTest {
         instrumentation.runOnMainSync { viewModel.startBreathing() }
         var state = viewModel.uiState.value
         assertTrue(state.isBreathing)
-        assertEquals("3", state.circleString)
+        assertEquals(BreathingText.Countdown(3), state.circleText)
 
         instrumentation.runOnMainSync { viewModel.stopBreathing() }
         state = viewModel.uiState.value
         assertFalse(state.isBreathing)
-        assertEquals("Guided Breathing", state.circleString)
+        assertEquals(BreathingText.Idle, state.circleText)
         assertEquals(0f, state.breathScale, 0f)
     }
 
@@ -142,7 +143,7 @@ class CalmPulseViewModelInstrumentedTest {
             viewModel.startBreathing()
         }
         assertTrue(viewModel.uiState.value.isBreathing)
-        assertEquals("3", viewModel.uiState.value.circleString) // restarted from the countdown
+        assertEquals(BreathingText.Countdown(3), viewModel.uiState.value.circleText) // restarted from the countdown
         instrumentation.runOnMainSync { viewModel.stopBreathing() }
         assertFalse(viewModel.uiState.value.isBreathing)
     }
