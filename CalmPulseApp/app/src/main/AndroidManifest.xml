@@ -9,6 +9,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Gentle vibration in quiet mode (a normal permission, granted automatically). -->
     <uses-permission android:name="android.permission.VIBRATE"/>
+    <!-- Asked only when the user opens the quiet places (ADR-024). Approximate is enough; the app never reads it. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <!-- The app also works on devices without location. -->
+    <uses-feature android:name="android.hardware.location" android:required="false"/>
 
     <application
         android:allowBackup="true"

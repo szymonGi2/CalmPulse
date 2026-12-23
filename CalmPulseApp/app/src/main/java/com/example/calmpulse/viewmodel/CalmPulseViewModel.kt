@@ -280,7 +280,7 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
 
     /**
      * Opens Google Maps with a search for [place] around the user. Only the search phrase leaves the app; Maps
-     * itself knows where the user is, so this needs no location or network permission.
+     * itself knows where the user is, so the app never reads the location and needs no network permission.
      * Falls back to the browser when there is no Maps app, and does nothing (no crash) when there is no browser.
      */
     fun openQuietPlace(place: QuietPlaces) {

@@ -14,6 +14,8 @@
   - [x] Napis „Listening” / „Muted” obok przycisku wyciszenia, żeby stan nasłuchu był zrozumiały bez zgadywania ikony (ADR-021)
   - [x] Przycisk „I don't feel good here” pod „Calm Me Down Now” (tylko wygląd, bez akcji; ADR-022)
   - [x] „I Don't Feel Good Here” → `LocationSelectScreen` („Where do you want to go?”, lista `QuietPlaces`: Library, Park, Quiet Cafe) → Google Maps z wyszukiwaniem `geo:0,0?q=<fraza>` najbliżej użytkownika, z awaryjnym otwarciem w przeglądarce (ADR-023)
+  - [x] Pytanie o przybliżoną lokalizację tylko po naciśnięciu „I Don't Feel Good Here”; odmowa nie blokuje listy. Przy wyłączonej lokalizacji w telefonie: informacja i przycisk „Turn on location” na liście miejsc (ADR-024)
+  - [ ] Ekran z opisem wykorzystania mikrofonu i lokalizacji (`docs/PRD.md`, P1–P2)
   - [ ] Dopracować frazy wyszukiwania na prawdziwym telefonie (np. „quiet cafe” vs „cafe”) i ewentualnie dodać kolejne miejsca w enumie `QuietPlaces`
   - [x] Przycisk w prawym górnym rogu włącza/wyłącza nasłuch (`startListening` / `stopListening`), ikona `unmuted_icon` ↔ `muted_icon`
   - [x] Akcja przycisku ratunkowego: przejście do `CalmDownScreen` (nawigacja `NavHost`)
@@ -39,8 +41,8 @@
   - [ ] Test w tle na prawdziwym urządzeniu (Android 12+, 14+)
 
 ## Testy
-- [x] Jednostkowe (JVM, 65): `QuietPlacesTest` (adresy `geo:` i przeglądarkowy, kodowanie), `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
-- [x] Instrumentalne / UI (Compose, 57, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
+- [x] Jednostkowe (JVM, 66): `QuietPlacesTest` (adresy `geo:` i przeglądarkowy, kodowanie), `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
+- [x] Instrumentalne / UI (Compose, 64, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `LocationPermissionUiTest` (kiedy pada pytanie o lokalizację), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
 - [ ] Testy na prawdziwym telefonie i w tle (Doze, oszczędzanie baterii), kalibracja dB względem miernika
 - Uruchamianie: `./gradlew :app:testDebugUnitTest`; UI: `ANDROID_SERIAL=<emulator> ./gradlew :app:connectedDebugAndroidTest` (ustaw serial, żeby nie dotykać telefonu — po testach aplikacja jest odinstalowywana)
 

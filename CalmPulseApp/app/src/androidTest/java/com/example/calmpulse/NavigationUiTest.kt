@@ -1,5 +1,6 @@
 package com.example.calmpulse
 
+import android.Manifest
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.assertIsDisplayed
@@ -9,6 +10,7 @@ import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
+import androidx.test.platform.app.InstrumentationRegistry
 import com.example.calmpulse.model.calmingMessages
 import com.example.calmpulse.ui.navigation.CalmPulseNavHost
 import com.example.calmpulse.ui.navigation.Routes
@@ -33,6 +35,10 @@ class NavigationUiTest {
 
     @Before
     fun setUp() {
+        // Without it the system permission dialog would cover the app (the question itself: LocationPermissionUiTest).
+        InstrumentationRegistry.getInstrumentation().run {
+            uiAutomation.grantRuntimePermission(targetContext.packageName, Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
         rule.setContent {
             CalmPulseTheme {
                 nav = rememberNavController()

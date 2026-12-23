@@ -62,10 +62,21 @@ fun HomeScreen(viewModel: CalmPulseViewModel, onCalmMeDown: () -> Unit, onFeelUn
         if (result[Manifest.permission.RECORD_AUDIO] == true) viewModel.startListening()
     }
 
+    // Location is asked for only when the user wants to go to a quiet place (ADR-024). The list opens after any
+    // answer: a refusal must never block the way to it.
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { onFeelUnwellHere() }
+
     HomeContent(
         uiState = uiState,
         onCalmMeDown = onCalmMeDown,
-        onFeelUnwellHere = onFeelUnwellHere,
+        onFeelUnwellHere = {
+            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+            if (granted) onFeelUnwellHere()
+            else locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        },
         onToggleListening = {
             when {
                 uiState.isListening -> viewModel.stopListening()
@@ -171,8 +182,7 @@ fun HomeContent(
                     )
                 }
 
-                // Only the button for now. Later it will open Google Maps with the nearest quiet place
-                // (park, library, quiet cafe) - see the to-do list in docs/PROGRESS.md.
+                // Leads to the list of quiet places (LocationSelectScreen).
                 OutlinedButton(
                     onClick = onFeelUnwellHere,
                     modifier = Modifier

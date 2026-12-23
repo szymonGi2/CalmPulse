@@ -54,6 +54,34 @@ class LocationSelectScreenUiTest {
     }
 
     @Test
+    fun locationNote_isHiddenWhileLocationIsOn() {
+        show()
+        rule.onNodeWithText("Location is off").assertDoesNotExist()
+        rule.onNodeWithText("Turn on location").assertDoesNotExist()
+    }
+
+    @Test
+    fun locationOff_showsTheNote_andThePlacesStayUsable() {
+        var turnOn = 0
+        val chosen = mutableListOf<QuietPlaces>()
+        rule.setContent {
+            CalmPulseTheme {
+                LocationSelectScreen(
+                    onBack = {},
+                    onPlaceSelected = { chosen += it },
+                    isLocationOff = true,
+                    onTurnOnLocation = { turnOn++ },
+                )
+            }
+        }
+        rule.onNodeWithText("Location is off").assertIsDisplayed()
+        rule.onNodeWithText("Turn on location").assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithText(QuietPlaces.PARK.label).performClick()
+        assertEquals(1, turnOn)
+        assertEquals(listOf(QuietPlaces.PARK), chosen)
+    }
+
+    @Test
     fun buttons_haveAComfortableTouchTarget() {
         show()
         QuietPlaces.entries.forEach { rule.onNodeWithText(it.label).assertHeightIsAtLeast(48.dp) }
