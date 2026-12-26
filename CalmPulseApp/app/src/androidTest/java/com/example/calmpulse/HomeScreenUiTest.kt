@@ -1,5 +1,8 @@
 package com.example.calmpulse
 
+import com.example.calmpulse.model.Sensitivity
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import com.example.calmpulse.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -200,5 +203,26 @@ class HomeScreenUiTest {
         rule.onNodeWithContentDescription(str(R.string.settings_open)).performClick()
         assertEquals(1, settings)
         assertEquals(0, listening)
+    }
+
+    // --- Sensitivity selector ---
+
+    @Test
+    fun sensitivity_showsThreeOptions_withMediumSelectedByDefault() {
+        rule.setContent { CalmPulseTheme { HomeContent(CalmPulseUiState()) } }
+        rule.onNodeWithText(str(R.string.sensitivity_label)).assertIsDisplayed()
+        Sensitivity.entries.forEach {
+            rule.onNodeWithText(str(it.labelRes)).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        }
+        rule.onNodeWithText(str(R.string.sensitivity_medium)).assertIsSelected()
+        rule.onNodeWithText(str(R.string.sensitivity_high)).assertIsNotSelected()
+    }
+
+    @Test
+    fun sensitivity_tapReportsTheChosenOption() {
+        val chosen = mutableListOf<Sensitivity>()
+        rule.setContent { CalmPulseTheme { HomeContent(CalmPulseUiState(), onSelectSensitivity = { chosen += it }) } }
+        Sensitivity.entries.forEach { rule.onNodeWithText(str(it.labelRes)).performClick() }
+        assertEquals(Sensitivity.entries.toList(), chosen)
     }
 }

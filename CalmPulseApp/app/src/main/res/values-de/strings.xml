@@ -7,6 +7,10 @@
     <string name="home_cd_muted">Stumm – zum Zuhören tippen</string>
     <string name="home_calm_me_down">Jetzt beruhigen</string>
     <string name="home_feel_unwell">Mir geht es hier nicht gut</string>
+    <string name="sensitivity_label">Empfindlichkeit</string>
+    <string name="sensitivity_low">Niedrig</string>
+    <string name="sensitivity_medium">Mittel</string>
+    <string name="sensitivity_high">Hoch</string>
     <string name="noise_quiet_title">Stille Umgebung</string>
     <string name="noise_quiet_sound">Sehr niedrig</string>
     <string name="noise_calm_title">Ruhige Umgebung</string>

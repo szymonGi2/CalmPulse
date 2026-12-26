@@ -7,6 +7,10 @@
     <string name="home_cd_muted">Silenciado: toca para escuchar</string>
     <string name="home_calm_me_down">Calmarme ahora</string>
     <string name="home_feel_unwell">No me siento bien aquí</string>
+    <string name="sensitivity_label">Sensibilidad</string>
+    <string name="sensitivity_low">Baja</string>
+    <string name="sensitivity_medium">Media</string>
+    <string name="sensitivity_high">Alta</string>
     <string name="noise_quiet_title">Entorno silencioso</string>
     <string name="noise_quiet_sound">Muy bajo</string>
     <string name="noise_calm_title">Entorno tranquilo</string>

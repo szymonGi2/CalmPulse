@@ -7,6 +7,10 @@
     <string name="home_cd_muted">Wyciszono – dotknij, aby słuchać</string>
     <string name="home_calm_me_down">Uspokój mnie teraz</string>
     <string name="home_feel_unwell">Źle się tu czuję</string>
+    <string name="sensitivity_label">Czułość</string>
+    <string name="sensitivity_low">Niska</string>
+    <string name="sensitivity_medium">Średnia</string>
+    <string name="sensitivity_high">Wysoka</string>
     <string name="noise_quiet_title">Ciche otoczenie</string>
     <string name="noise_quiet_sound">Bardzo niski</string>
     <string name="noise_calm_title">Spokojne otoczenie</string>

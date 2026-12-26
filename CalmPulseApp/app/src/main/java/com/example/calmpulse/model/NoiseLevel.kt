@@ -9,7 +9,7 @@ import com.example.calmpulse.R
  * [minDb] is the lower bound (inclusive) of the level in dB (approximate SPL, to be calibrated on a real device).
  * [sizeFactor] is the circle size relative to its maximum (the largest circle is [VERY_LOUD]).
  *
- * The thresholds are independent from the user's sensitivity setting (Low / Medium / High); sensitivity decides
+ * The thresholds are independent from the user's [Sensitivity] (Low / Medium / High); sensitivity decides
  * when the app *reacts*, the level only describes how loud the environment is.
  *
  * [titleRes] and [soundLabelRes] are string resources (translated), never literal texts.
@@ -25,9 +25,6 @@ enum class NoiseLevel(
     MODERATE(titleRes = R.string.noise_moderate_title, soundLabelRes = R.string.noise_moderate_sound, minDb = 55f, sizeFactor = 0.90f),
     LOUD(titleRes = R.string.noise_loud_title, soundLabelRes = R.string.noise_loud_sound, minDb = 70f, sizeFactor = 0.96f),
     VERY_LOUD(titleRes = R.string.noise_loud_title, soundLabelRes = R.string.noise_loud_sound, minDb = 85f, sizeFactor = 1.00f);
-
-    /** True from [LOUD] upwards - the levels that trigger the "it is loud" notification. */
-    val isLoud: Boolean get() = ordinal >= LOUD.ordinal
 
     companion object {
         /**

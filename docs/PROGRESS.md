@@ -1,7 +1,7 @@
 # Postęp prac — CalmPulse
 
 **Aktualny stan:** Projekt Androida (`CalmPulseApp`) założony, motyw Material 3 gotowy, ekran główny w trakcie (koło zmieniające rozmiar i kolor wg poziomu hałasu, przycisk ratunkowy, przycisk wyciszenia). Pomiar hałasu działa (`SoundMeter`, poziom `NoiseLevel` zmienia się z dB) — do sprawdzenia i skalibrowania na prawdziwym urządzeniu.
-**Następny krok:** test na urządzeniu i kalibracja `CALIBRATION_OFFSET_DB` oraz progów dB; potem selektor czułości i tryb wyciszenia.
+**Następny krok:** test na urządzeniu i kalibracja `CALIBRATION_OFFSET_DB` oraz progów dB; potem tryb wyciszenia.
 
 ## Checklista MVP
 - [x] 1. Konfiguracja projektu i motywu Material 3 (paleta w `Color.kt`, typografia Roboto w `Type.kt`, motyw ciemny + miękki jasny według ustawienia systemu, ADR-020)
@@ -10,7 +10,7 @@
   - [x] Animowany blob (`SensitivityBlob`) — rozmiar i kolor zależne od `NoiseLevel` (przywrócony zamiast prostego koła `NoiseCircle`, ADR-015)
   - [x] Przycisk „Calm Me Down Now” (wygląd; brak akcji)
   - [x] `HomeScreen` / `HomeContent` (state hoisting) + podglądy
-  - [ ] Selektor czułości Low / Medium / High (+ zapis w DataStore)
+  - [x] Selektor czułości Low / Medium / High z zapisem w DataStore; alert po hałasie utrzymanym ponad próg czułości (ADR-028)
   - [x] Napis „Listening” / „Muted” obok przycisku wyciszenia, żeby stan nasłuchu był zrozumiały bez zgadywania ikony (ADR-021)
   - [x] Przycisk „I don't feel good here” pod „Calm Me Down Now” (tylko wygląd, bez akcji; ADR-022)
   - [x] „I Don't Feel Good Here” → `LocationSelectScreen` („Where do you want to go?”, lista `QuietPlaces`: Library, Park, Quiet Cafe, Museum, Botanical Garden) → Google Maps z wyszukiwaniem `geo:0,0?q=<fraza>` najbliżej użytkownika, z awaryjnym otwarciem w przeglądarce (ADR-023); lista miejsc jako karty z ikoną i opisem (ADR-024)
@@ -45,8 +45,8 @@
   - [ ] Test w tle na prawdziwym urządzeniu (Android 12+, 14+)
 
 ## Testy
-- [x] Jednostkowe (JVM, 86): `QuietPlacesTest` (adresy `geo:` i przeglądarkowy, kodowanie), `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
-- [x] Instrumentalne / UI (Compose, 93, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `LocationPermissionUiTest` (kiedy pada pytanie o lokalizację), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
+- [x] Jednostkowe (JVM, 91): `QuietPlacesTest` (adresy `geo:` i przeglądarkowy, kodowanie), `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
+- [x] Instrumentalne / UI (Compose, 96, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `LocationPermissionUiTest` (kiedy pada pytanie o lokalizację), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
 - [ ] Testy na prawdziwym telefonie i w tle (Doze, oszczędzanie baterii), kalibracja dB względem miernika
 - Uruchamianie: `./gradlew :app:testDebugUnitTest`; UI: `ANDROID_SERIAL=<emulator> ./gradlew :app:connectedDebugAndroidTest` (ustaw serial, żeby nie dotykać telefonu — po testach aplikacja jest odinstalowywana)
 

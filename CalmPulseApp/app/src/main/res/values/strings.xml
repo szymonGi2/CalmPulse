@@ -11,6 +11,10 @@
     <string name="home_cd_muted">Muted - tap to listen</string>
     <string name="home_calm_me_down">Calm Me Down Now</string>
     <string name="home_feel_unwell">I Don\'t Feel Good Here</string>
+    <string name="sensitivity_label">Sensitivity</string>
+    <string name="sensitivity_low">Low</string>
+    <string name="sensitivity_medium">Medium</string>
+    <string name="sensitivity_high">High</string>
     <string name="noise_quiet_title">Quiet Environment</string>
     <string name="noise_quiet_sound">Very low</string>
     <string name="noise_calm_title">Calm Environment</string>

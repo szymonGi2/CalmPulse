@@ -2,7 +2,10 @@ package com.example.calmpulse.model
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
@@ -25,6 +28,11 @@ object NoiseMonitor {
     /** True while the microphone is being measured. */
     val isListening: StateFlow<Boolean> = _isListening.asStateFlow()
 
+    private val _smoothedDb = MutableSharedFlow<Float>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** Every smoothed measurement (about 10 per second), used to react to lasting noise. A number in RAM only. */
+    val smoothedDb: SharedFlow<Float> = _smoothedDb
+
     private var job: Job? = null
 
     /** Weight of the newest measurement (chunks come every ~100 ms, so ~0.5 s time constant). */
@@ -42,14 +50,15 @@ object NoiseMonitor {
         val newJob = scope.launch {
             var endedByItself = false
             try {
-                var smoothedDb: Float? = null
+                var previous: Float? = null
                 soundMeter.measure()
                     // Microphone unavailable / no permission: end quietly instead of crashing.
                     .catch { }
                     .collect { db ->
                         // Exponential moving average - one loud click should not change the level.
-                        val smoothed = smoothedDb?.let { it + SMOOTHING * (db - it) } ?: db
-                        smoothedDb = smoothed
+                        val smoothed = previous?.let { it + SMOOTHING * (db - it) } ?: db
+                        previous = smoothed
+                        _smoothedDb.tryEmit(smoothed)
                         _noiseLevel.value = NoiseLevel.resolve(smoothed, _noiseLevel.value)
                     }
             } finally {
