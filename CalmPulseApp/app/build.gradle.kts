@@ -10,7 +10,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.example.calmpulse"
+        applicationId = "io.github.szymongi2.calmpulse"
         minSdk = 24
         targetSdk = 37
         versionCode = 2

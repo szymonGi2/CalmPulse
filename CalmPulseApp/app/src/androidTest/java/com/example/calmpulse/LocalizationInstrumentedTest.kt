@@ -83,7 +83,7 @@ class LocalizationInstrumentedTest {
         R.string::class.java.fields.filter { it.type == Int::class.javaPrimitiveType }
             .map { it.getInt(null) }
             // Only the app's own texts (libraries bring their own, e.g. "Navigation menu").
-            .filter { english.resources.getResourceName(it).startsWith("com.example.calmpulse:string/") }
+            .filter { english.resources.getResourcePackageName(it) == english.resources.getResourcePackageName(R.string.back) }
             .forEach { id ->
                 listOf("en", "de", "es", "fr", "pl", "pt").forEach { tag ->
                     val context = localized(tag)

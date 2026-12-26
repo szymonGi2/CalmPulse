@@ -214,3 +214,10 @@ Nowe wpisy dopisujemy na końcu, numerując kolejno. Format: Kontekst → Decyzj
 - **Kontekst:** ADR-008 odkładał na później przełącznik „działaj w tle” i jego zapis w DataStore.
 - **Decyzja:** Przełącznika nie będzie. Nasłuch działa w tle, dopóki użytkownik go nie wyłączy przyciskiem wyciszenia albo przyciskiem „Stop” w powiadomieniu.
 - **Konsekwencje:** Jeden przełącznik mniej na prostym ekranie. Pozycja znika z listy zadań w `PROGRESS.md`.
+
+## ADR-031: Identyfikator aplikacji `io.github.szymongi2.calmpulse`
+- **Status:** Zaakceptowana
+- **Data:** 2026-12-27
+- **Kontekst:** Planowana jest publikacja w Google Play, który nie przyjmuje identyfikatorów `com.example`, a po publikacji identyfikatora nie da się zmienić.
+- **Decyzja:** `applicationId = "io.github.szymongi2.calmpulse"`. Pakiety w kodzie i `namespace` zostają `com.example.calmpulse`, bo sklep ich nie widzi.
+- **Konsekwencje:** Dla telefonu to nowa aplikacja: instaluje się obok wcześniejszej (0.1.0 / 0.1.1 ze starym identyfikatorem), ustawienia się nie przenoszą, starą można odinstalować. Release `v0.1.1` ma jeszcze stary identyfikator.
