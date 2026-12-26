@@ -7,6 +7,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.example.calmpulse.model.AppLanguage
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.rememberNavController
@@ -24,7 +28,10 @@ import org.junit.Test
 
 /** Navigation Home <-> CalmDown, including the regression test for the blank (white) screen bug. */
 class NavigationUiTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val english = EnglishDeviceRule()
+
+    @get:Rule(order = 1)
     val rule = createAndroidComposeRule<ComponentActivity>()
 
     private lateinit var nav: NavHostController
@@ -131,7 +138,7 @@ class NavigationUiTest {
             rule.onNodeWithText(calmMeDown).performClick()
             rule.waitForIdle()
             // every visit shows the next calming message, so check the one that belongs to this round
-            rule.onNodeWithText(calmingMessages[it % calmingMessages.size].title).assertIsDisplayed()
+            rule.onNodeWithText(str(calmingMessages[it % calmingMessages.size].titleRes)).assertIsDisplayed()
             rule.onNodeWithText(exit).performClick()
             rule.waitForIdle()
             rule.onNodeWithText(calmMeDown).assertIsDisplayed()
@@ -146,9 +153,9 @@ class NavigationUiTest {
             rule.onNodeWithText(calmMeDown).performClick()
             rule.waitForIdle()
             val expected = calmingMessages[it % calmingMessages.size]
-            rule.onNodeWithText(expected.title).assertIsDisplayed()
-            rule.onNodeWithText(expected.subtitle).assertIsDisplayed()
-            titles += expected.title
+            rule.onNodeWithText(str(expected.titleRes)).assertIsDisplayed()
+            rule.onNodeWithText(str(expected.subtitleRes)).assertIsDisplayed()
+            titles += str(expected.titleRes)
             rule.onNodeWithText(exit).performClick()
             rule.waitForIdle()
         }
@@ -181,5 +188,75 @@ class NavigationUiTest {
         rule.onNodeWithText(exit).performClick()
         rule.waitForIdle()
         assertEquals(Routes.HOME, route())
+    }
+
+    // --- Settings ---
+
+    private fun openSettings() {
+        rule.onNodeWithContentDescription(str(R.string.settings_open)).performClick()
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun settings_opensFromHome_andBackReturnsHome() {
+        openSettings()
+        rule.onNodeWithText(str(R.string.settings_title)).assertIsDisplayed()
+        assertEquals(Routes.SETTINGS, route())
+
+        rule.onNodeWithText(exit).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText(calmMeDown).assertIsDisplayed()
+        assertEquals(Routes.HOME, route())
+    }
+
+    @Test
+    fun settings_privacyText_opensFromSettings_andBackReturnsToSettings() {
+        openSettings()
+        rule.onNodeWithText(str(R.string.settings_privacy_title)).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText(str(R.string.privacy_mic_heading)).assertIsDisplayed()
+        assertEquals(Routes.PRIVACY_INFO, route())
+
+        rule.onNodeWithText(exit).performClick()
+        rule.waitForIdle()
+        assertEquals(Routes.SETTINGS, route())
+        rule.onNodeWithText(str(R.string.settings_title)).assertIsDisplayed()
+
+        rule.onNodeWithText(exit).performClick()
+        rule.waitForIdle()
+        assertEquals(Routes.HOME, route())
+    }
+
+    @Test
+    fun settings_systemBack_walksBackOneScreenAtATime() {
+        openSettings()
+        rule.onNodeWithText(str(R.string.settings_privacy_title)).performClick()
+        rule.waitForIdle()
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(Routes.SETTINGS, route())
+        rule.runOnUiThread { rule.activity.onBackPressedDispatcher.onBackPressed() }
+        rule.waitForIdle()
+        assertEquals(Routes.HOME, route())
+    }
+
+    @Test
+    fun settings_doubleTap_opensOnlyOneSettingsScreen() {
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithContentDescription(str(R.string.settings_open)).performClick()
+        rule.onNodeWithContentDescription(str(R.string.settings_open)).performClick()
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(1, entries(Routes.SETTINGS))
+        rule.onNodeWithText(exit).performClick()
+        rule.waitForIdle()
+        assertEquals(Routes.HOME, route())
+    }
+
+    @Test
+    fun settings_showsTheLanguageOfTheApp_asTheChosenOne() {
+        openSettings()
+        // Nothing was picked, so "System default" is the marked one (the test does not change the language).
+        rule.onNodeWithText(str(AppLanguage.SYSTEM.nameRes)).performScrollTo().assertIsSelected()
     }
 }

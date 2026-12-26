@@ -43,6 +43,7 @@ import com.example.calmpulse.ui.theme.calmColors
 import com.example.calmpulse.ui.theme.SoftTerracotta
 import com.example.calmpulse.viewmodel.CalmPulseUiState
 import com.example.calmpulse.viewmodel.CalmPulseViewModel
+import androidx.compose.ui.res.stringResource
 
 /**
  * Quiet mode screen. For now it only shows a short calming text and a way back; the breathing animation
@@ -95,7 +96,7 @@ fun CalmDownScreen(
                             .padding(horizontal = 20.dp)
                             .padding(bottom = 6.dp),
                         shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 95.dp, vertical = 19.dp),
+                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 19.dp),
                         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = SoftTerracotta,
@@ -103,9 +104,9 @@ fun CalmDownScreen(
                         ),
                     ) {
                         Text(
-                            text = "Start breathing exercises",
+                            text = stringResource(R.string.breathing_start),
                             textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = DarkTerracottaInk
                         )
                     }
@@ -117,7 +118,7 @@ fun CalmDownScreen(
                             .padding(horizontal = 20.dp)
                             .padding(bottom = 6.dp),
                         shape = CircleShape,
-                        contentPadding = PaddingValues(horizontal = 95.dp, vertical = 19.dp),
+                        contentPadding = PaddingValues(horizontal = 24.dp, vertical = 19.dp),
                         elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = SoftTerracotta,
@@ -125,9 +126,9 @@ fun CalmDownScreen(
                         ),
                     ) {
                         Text(
-                            text = "Stop Breathing Exercises",
+                            text = stringResource(R.string.breathing_stop),
                             textAlign = TextAlign.Center,
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleMedium,
                             color = DarkTerracottaInk
                         )
                     }
@@ -145,7 +146,7 @@ fun CalmDownScreen(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.calmColors.textSecondary)
                 ) {
                     Text(
-                        text = if (uiState.isBreathing) "I Feel Better (Exit)" else "Back",
+                        text = stringResource(if (uiState.isBreathing) R.string.breathing_exit else R.string.back),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -162,14 +163,14 @@ fun CalmDownScreen(
         ) {
             // The two texts sit at the top of the screen...
             Text(
-                text = uiState.calmingMessage.title,
+                text = stringResource(uiState.calmingMessage.titleRes),
                 modifier = Modifier.padding(top = 24.dp),
                 style = MaterialTheme.typography.headlineLarge,
                 color = MaterialTheme.calmColors.textPrimary,
                 textAlign = TextAlign.Center
             )
             Text(
-                text = uiState.calmingMessage.subtitle,
+                text = stringResource(uiState.calmingMessage.subtitleRes),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.calmColors.textSecondary,
                 textAlign = TextAlign.Center
@@ -184,7 +185,7 @@ fun CalmDownScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically)
             ) {
                 BreathingExerciseCircle(
-                    text = uiState.circleString,
+                    text = uiState.circleText.asString(),
                     breathScale = uiState.breathScale,
                     animationMillis = uiState.breathAnimMs
                 )
@@ -208,7 +209,7 @@ fun CalmDownScreen(
                                 )
                             },
                             label = {
-                                Text(option.label)
+                                Text(stringResource(option.labelRes))
                             }
                         )
                     }
@@ -229,22 +230,13 @@ fun CalmDownScreen(
                     )
                 ) {
                     Text(
-                        text = soothingButtonText(selected, uiState.isSoothingPlaying),
+                        text = stringResource(if (uiState.isSoothingPlaying) selected.stopRes else selected.startRes),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
             }
         }
     }
-}
-
-
-private fun soothingButtonText(option: SoothingOption, playing: Boolean): String {
-    val name = when (option) {
-        SoothingOption.RAIN -> "rain sounds"
-        SoothingOption.VIBRATION -> "vibration"
-    }
-    return if (playing) "Stop $name" else "Start $name"
 }
 
 @Preview(showBackground = true, backgroundColor = 0xFF121314, showSystemUi = true)

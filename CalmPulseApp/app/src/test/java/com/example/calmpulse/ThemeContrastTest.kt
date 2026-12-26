@@ -42,6 +42,17 @@ class ThemeContrastTest {
     }
 
     @Test
+    fun placeCards_haveReadableTexts_inBothThemes() {
+        // Cards use muteSurface; the icon badge inside them uses activeSurface.
+        palettes.forEach { (theme, c) ->
+            assertText("$theme card title", c.textPrimary, c.muteSurface)
+            assertText("$theme card description", c.textSecondary, c.muteSurface)
+            assertText("$theme card icon on badge", c.textPrimary, c.activeSurface, min = 3.0)
+            assertText("$theme card edge on background", c.ring, c.background, min = 3.0)
+        }
+    }
+
+    @Test
     fun iconsAndOutlines_areVisible_inBothThemes() {
         palettes.forEach { (theme, c) ->
             assertText("$theme mute icon on its surface", c.muteIcon, c.muteSurface, min = 3.0)

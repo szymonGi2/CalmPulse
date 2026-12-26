@@ -14,7 +14,10 @@ import org.junit.Rule
 import org.junit.Test
 
 class LocationSelectScreenUiTest {
-    @get:Rule
+    @get:Rule(order = 0)
+    val english = EnglishDeviceRule()
+
+    @get:Rule(order = 1)
     val rule = createComposeRule()
 
     private fun show(onBack: () -> Unit = {}, onPlaceSelected: (QuietPlaces) -> Unit = {}) {
@@ -25,7 +28,7 @@ class LocationSelectScreenUiTest {
     fun showsTheQuestionAtTheTop_andEveryPlace() {
         show()
         rule.onNodeWithText("Where do you want to go?").assertIsDisplayed()
-        QuietPlaces.entries.forEach { rule.onNodeWithText(it.label).assertIsDisplayed() }
+        QuietPlaces.entries.forEach { rule.onNodeWithText(str(it.labelRes)).assertIsDisplayed() }
         rule.onNodeWithText("Back").assertIsDisplayed()
     }
 
@@ -33,7 +36,7 @@ class LocationSelectScreenUiTest {
     fun tappingAPlace_reportsExactlyThatPlace() {
         val chosen = mutableListOf<QuietPlaces>()
         show(onPlaceSelected = { chosen += it })
-        QuietPlaces.entries.forEach { rule.onNodeWithText(it.label).performClick() }
+        QuietPlaces.entries.forEach { rule.onNodeWithText(str(it.labelRes)).performClick() }
         assertEquals(QuietPlaces.entries.toList(), chosen)
     }
 
@@ -41,7 +44,7 @@ class LocationSelectScreenUiTest {
     fun tappingAPlace_doesNotGoBack() {
         var backs = 0
         show(onBack = { backs++ })
-        rule.onNodeWithText(QuietPlaces.PARK.label).performClick()
+        rule.onNodeWithText(str(QuietPlaces.PARK.labelRes)).performClick()
         assertEquals(0, backs)
     }
 
@@ -56,8 +59,8 @@ class LocationSelectScreenUiTest {
     @Test
     fun locationNote_isHiddenWhileLocationIsOn() {
         show()
-        rule.onNodeWithText("Location is off").assertDoesNotExist()
-        rule.onNodeWithText("Turn on location").assertDoesNotExist()
+        rule.onNodeWithText(str(R.string.location_off_title)).assertDoesNotExist()
+        rule.onNodeWithText(str(R.string.location_turn_on)).assertDoesNotExist()
     }
 
     @Test
@@ -74,9 +77,9 @@ class LocationSelectScreenUiTest {
                 )
             }
         }
-        rule.onNodeWithText("Location is off").assertIsDisplayed()
-        rule.onNodeWithText("Turn on location").assertHeightIsAtLeast(48.dp).performClick()
-        rule.onNodeWithText(QuietPlaces.PARK.label).performClick()
+        rule.onNodeWithText(str(R.string.location_off_title)).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.location_turn_on)).assertHeightIsAtLeast(48.dp).performClick()
+        rule.onNodeWithText(str(QuietPlaces.PARK.labelRes)).performClick()
         assertEquals(1, turnOn)
         assertEquals(listOf(QuietPlaces.PARK), chosen)
     }
@@ -84,7 +87,7 @@ class LocationSelectScreenUiTest {
     @Test
     fun buttons_haveAComfortableTouchTarget() {
         show()
-        QuietPlaces.entries.forEach { rule.onNodeWithText(it.label).assertHeightIsAtLeast(48.dp) }
+        QuietPlaces.entries.forEach { rule.onNodeWithText(str(it.labelRes)).assertHeightIsAtLeast(48.dp) }
         rule.onNodeWithText("Back").assertHeightIsAtLeast(48.dp)
     }
 }

@@ -1,6 +1,8 @@
 package com.example.calmpulse
 
 import com.example.calmpulse.model.QuietPlaces
+import com.example.calmpulse.model.mapsGeoUri
+import com.example.calmpulse.model.mapsWebUrl
 import com.example.calmpulse.model.percentEncode
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -10,38 +12,48 @@ import org.junit.Test
 /** The addresses sent to Google Maps. A wrong address means a button that opens nothing useful. */
 class QuietPlacesTest {
 
+    private fun query(lang: String, place: QuietPlaces) = TestStrings.text(lang, place.queryRes)
+
     @Test
     fun geoAddress_searchesNearTheUser_withTheEncodedPhrase() {
-        assertEquals("geo:0,0?q=library", QuietPlaces.LIBRARY.getGeo())
-        assertEquals("geo:0,0?q=park", QuietPlaces.PARK.getGeo())
-        assertEquals("geo:0,0?q=quiet%20cafe", QuietPlaces.QUIET_CAFE.getGeo())
+        assertEquals("geo:0,0?q=library", mapsGeoUri("library"))
+        assertEquals("geo:0,0?q=quiet%20cafe", mapsGeoUri("quiet cafe"))
+        assertEquals("geo:0,0?q=botanical%20garden", mapsGeoUri(query("en", QuietPlaces.BOTANICAL_GARDEN)))
+        assertEquals("geo:0,0?q=biblioteka", mapsGeoUri(query("pl", QuietPlaces.LIBRARY)))
+        assertEquals("geo:0,0?q=caf%C3%A9%20calme", mapsGeoUri(query("fr", QuietPlaces.QUIET_CAFE)))
     }
 
     @Test
-    fun geoAddress_keepsItsStructure_onlyThePhraseIsEncoded() {
-        QuietPlaces.entries.forEach {
-            val geo = it.getGeo()
-            assertTrue("starts with geo:0,0?q= : $geo", geo.startsWith("geo:0,0?q="))
-            // The "geo:", ",", "?" and "=" must not be percent-encoded (a whole-address encoding broke Maps).
-            assertFalse("whole address encoded: $geo", geo.contains("%3A") || geo.contains("%2C") || geo.contains("%3F"))
-            assertFalse("space left in address: $geo", geo.contains(' '))
+    fun geoAddress_keepsItsStructure_onlyThePhraseIsEncoded_inEveryLanguage() {
+        TestStrings.languages.forEach { lang ->
+            QuietPlaces.entries.forEach {
+                val geo = mapsGeoUri(query(lang, it))
+                assertTrue("starts with geo:0,0?q= : $geo", geo.startsWith("geo:0,0?q="))
+                // The "geo:", ",", "?" and "=" must not be percent-encoded (a whole-address encoding broke Maps).
+                assertFalse("whole address encoded: $geo", geo.contains("%3A") || geo.contains("%2C") || geo.contains("%3F"))
+                assertTrue("not plain ASCII: $geo", geo.all { c -> c.code in 33..126 })
+            }
         }
     }
 
     @Test
     fun webAddress_isAFallbackForTheSameSearch() {
-        assertEquals("https://www.google.com/maps/search/?api=1&query=quiet%20cafe", QuietPlaces.QUIET_CAFE.getWebUrl())
-        QuietPlaces.entries.forEach { assertTrue(it.getWebUrl().startsWith("https://www.google.com/maps/")) }
+        assertEquals("https://www.google.com/maps/search/?api=1&query=quiet%20cafe", mapsWebUrl("quiet cafe"))
+        assertEquals("https://www.google.com/maps/search/?api=1&query=ogr%C3%B3d%20botaniczny", mapsWebUrl("ogród botaniczny"))
     }
 
     @Test
-    fun everyPlace_hasALabelAndASearchPhrase_andNoneRepeats() {
-        QuietPlaces.entries.forEach {
-            assertTrue("blank phrase: $it", it.searchQuery.isNotBlank())
-            assertTrue("blank label: $it", it.label.isNotBlank())
+    fun everyPlace_hasALabelADescriptionAndASearchPhrase_andNoneRepeats_inEveryLanguage() {
+        TestStrings.languages.forEach { lang ->
+            QuietPlaces.entries.forEach {
+                assertTrue("$lang: blank phrase: $it", query(lang, it).isNotBlank())
+                assertTrue("$lang: blank label: $it", TestStrings.text(lang, it.labelRes).isNotBlank())
+                assertTrue("$lang: blank description: $it", TestStrings.text(lang, it.descriptionRes).isNotBlank())
+            }
+            val size = QuietPlaces.entries.size
+            assertEquals("$lang: repeated phrase", size, QuietPlaces.entries.map { query(lang, it) }.toSet().size)
+            assertEquals("$lang: repeated label", size, QuietPlaces.entries.map { TestStrings.text(lang, it.labelRes) }.toSet().size)
         }
-        assertEquals(QuietPlaces.entries.size, QuietPlaces.entries.map { it.searchQuery }.toSet().size)
-        assertEquals(QuietPlaces.entries.size, QuietPlaces.entries.map { it.label }.toSet().size)
     }
 
     @Test

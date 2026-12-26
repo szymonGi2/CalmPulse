@@ -8,6 +8,8 @@ import androidx.navigation.compose.rememberNavController
 import com.example.calmpulse.ui.views.CalmDownScreenVM
 import com.example.calmpulse.ui.views.HomeScreen
 import com.example.calmpulse.ui.views.LocationSelectScreenVm
+import com.example.calmpulse.ui.views.PrivacyInfoScreen
+import com.example.calmpulse.ui.views.SettingsScreenRoute
 import com.example.calmpulse.viewmodel.CalmPulseViewModel
 
 /** Routes of the app: the main screen and the quiet mode screen (no bottom navigation, see ADR-003). */
@@ -16,6 +18,8 @@ object Routes {
     const val CALM_DOWN = "calm_down"
 
     const val SELECT_LOCATION = "select location"
+    const val SETTINGS = "settings"
+    const val PRIVACY_INFO = "privacy_info"
 }
 
 @Composable
@@ -34,6 +38,10 @@ fun CalmPulseNavHost(
 
                 onFeelUnwellHere = {
                     navController.navigate(Routes.SELECT_LOCATION) {launchSingleTop = true}
+                },
+
+                onOpenSettings = {
+                    navController.navigate(Routes.SETTINGS) { launchSingleTop = true }
                 }
             )
         }
@@ -58,6 +66,18 @@ fun CalmPulseNavHost(
                     navController.popBackStack(Routes.HOME, inclusive = false)
                 }
             )
+        }
+
+        composable(Routes.SETTINGS) {
+            SettingsScreenRoute(
+                onOpenPrivacy = { navController.navigate(Routes.PRIVACY_INFO) { launchSingleTop = true } },
+                onBack = { navController.popBackStack(Routes.HOME, inclusive = false) }
+            )
+        }
+
+        composable(Routes.PRIVACY_INFO) {
+            // Back goes to Settings (where the user came from); repeated taps do nothing once there.
+            PrivacyInfoScreen(onBack = { navController.popBackStack(Routes.SETTINGS, inclusive = false) })
         }
     }
 }

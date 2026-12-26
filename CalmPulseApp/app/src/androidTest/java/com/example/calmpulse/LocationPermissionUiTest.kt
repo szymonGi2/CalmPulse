@@ -24,7 +24,7 @@ import org.junit.Rule
 import org.junit.Test
 
 /**
- * When the location question is asked (ADR-024). The system dialog is replaced by a fake result registry, and the
+ * When the location question is asked (ADR-027). The system dialog is replaced by a fake result registry, and the
  * permission state by a context wrapper, so the tests do not depend on what is granted on the device.
  */
 class LocationPermissionUiTest {
@@ -64,7 +64,7 @@ class LocationPermissionUiTest {
                 LocalActivityResultRegistryOwner provides registryOwner,
             ) {
                 CalmPulseTheme {
-                    HomeScreen(viewModel, onCalmMeDown = {}, onFeelUnwellHere = { listOpened++ })
+                    HomeScreen(viewModel, onCalmMeDown = {}, onFeelUnwellHere = { listOpened++ }, onOpenSettings = {})
                 }
             }
         }

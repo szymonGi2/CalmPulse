@@ -33,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -46,11 +47,17 @@ import com.example.calmpulse.ui.theme.calmColors
 import com.example.calmpulse.ui.theme.SoftTerracotta
 import com.example.calmpulse.viewmodel.CalmPulseUiState
 import com.example.calmpulse.viewmodel.CalmPulseViewModel
+import androidx.compose.ui.res.stringResource
 
 
 /** Stateful entry point: collects the UI state from the [viewModel] and passes it down. */
 @Composable
-fun HomeScreen(viewModel: CalmPulseViewModel, onCalmMeDown: () -> Unit, onFeelUnwellHere: () -> Unit) {
+fun HomeScreen(
+    viewModel: CalmPulseViewModel,
+    onCalmMeDown: () -> Unit,
+    onFeelUnwellHere: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
@@ -62,7 +69,7 @@ fun HomeScreen(viewModel: CalmPulseViewModel, onCalmMeDown: () -> Unit, onFeelUn
         if (result[Manifest.permission.RECORD_AUDIO] == true) viewModel.startListening()
     }
 
-    // Location is asked for only when the user wants to go to a quiet place (ADR-024). The list opens after any
+    // Location is asked for only when the user wants to go to a quiet place (ADR-027). The list opens after any
     // answer: a refusal must never block the way to it.
     val locationLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -77,6 +84,7 @@ fun HomeScreen(viewModel: CalmPulseViewModel, onCalmMeDown: () -> Unit, onFeelUn
             if (granted) onFeelUnwellHere()
             else locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
         },
+        onOpenSettings = onOpenSettings,
         onToggleListening = {
             when {
                 uiState.isListening -> viewModel.stopListening()
@@ -102,6 +110,7 @@ fun HomeContent(
     onCalmMeDown: () -> Unit = {},
     onToggleListening: () -> Unit = {},
     onFeelUnwellHere: () -> Unit = {},
+    onOpenSettings: () -> Unit = {},
 ) {
     Scaffold(
         containerColor = MaterialTheme.calmColors.background,
@@ -111,22 +120,28 @@ fun HomeContent(
                 modifier = Modifier.fillMaxWidth()
                     .padding(horizontal = 24.dp)
                     .padding(top = 40.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // The title takes the space that is left, so a long status word or a large font never pushes the
+                // buttons off the screen (it is cut with "..." as the last resort).
                 Text(
-                    "CalmPulse",
-                    modifier = Modifier,
+                    stringResource(R.string.app_name),
+                    modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.titleLarge,
-                    color = MaterialTheme.calmColors.title
+                    color = MaterialTheme.calmColors.title,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
 
-                // Right side: a short status word (so the icon is never the only hint) and the mute button.
+                // Right side: a short status word (so the icon is never the only hint), the mute button and the
+                // settings button. Both buttons are the same round 48 dp buttons, 8 dp apart.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        text = if (uiState.isListening) "Listening" else "Muted",
+                        text = stringResource(if (uiState.isListening) R.string.home_status_listening else R.string.home_status_muted),
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.calmColors.textSecondary
+                        color = MaterialTheme.calmColors.textSecondary,
+                        maxLines = 1,
+                        softWrap = false
                     )
                     Spacer(Modifier.width(10.dp))
 
@@ -150,10 +165,31 @@ fun HomeContent(
                                 painter = painterResource(
                                     if (listening) R.drawable.unmuted_icon else R.drawable.muted_icon
                                 ),
-                                contentDescription = if (listening) "Listening - tap to mute" else "Muted - tap to listen",
+                                contentDescription = stringResource(if (listening) R.string.home_cd_listening else R.string.home_cd_muted),
                                 modifier = Modifier.size(24.dp)
                             )
                         }
+                    }
+
+                    Spacer(Modifier.width(8.dp))
+
+                    // Settings: language and the text about the microphone and notifications. Same round shape as the
+                    // mute button, so the two look like a pair; the icon is quieter (secondary text color).
+                    Button(
+                        onClick = onOpenSettings,
+                        shape = CircleShape,
+                        modifier = Modifier.size(48.dp),
+                        contentPadding = PaddingValues(0.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.calmColors.muteSurface,
+                            contentColor = MaterialTheme.calmColors.textSecondary
+                        )
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.settings_icon),
+                            contentDescription = stringResource(R.string.settings_open),
+                            modifier = Modifier.size(24.dp)
+                        )
                     }
                 }
             }
@@ -168,7 +204,7 @@ fun HomeContent(
                         .padding(horizontal = 20.dp)
                         .padding(bottom = 12.dp),
                     shape = CircleShape,
-                    contentPadding = PaddingValues(horizontal = 95.dp, vertical = 19.dp),
+                    contentPadding = PaddingValues(horizontal = 24.dp, vertical = 19.dp),
                     elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = SoftTerracotta,
@@ -176,7 +212,7 @@ fun HomeContent(
                     )
                 ) {
                     Text(
-                        text = "Calm Me Down Now",
+                        text = stringResource(R.string.home_calm_me_down),
                         style = MaterialTheme.typography.titleMedium,
                         color = DarkTerracottaInk
                     )
@@ -195,7 +231,7 @@ fun HomeContent(
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.calmColors.textSecondary)
                 ) {
                     Text(
-                        text = "I Don't Feel Good Here",
+                        text = stringResource(R.string.home_feel_unwell),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }

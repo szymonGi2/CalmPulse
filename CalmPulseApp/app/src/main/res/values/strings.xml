@@ -1,3 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CalmPulse</string>
+    <!-- Default language (English). Every other language is in values-<code>/strings.xml and must have the
+         same keys (LocalizationTest checks it). Format arguments (%1$s, %1$d) must be kept as they are.
+         place_*_query is the phrase typed into Google Maps: translate it the way people search there. -->
+    <string name="app_name" translatable="false">CalmPulse</string>
+    <string name="back">Back</string>
+    <string name="home_status_listening">Listening</string>
+    <string name="home_status_muted">Muted</string>
+    <string name="home_cd_listening">Listening - tap to mute</string>
+    <string name="home_cd_muted">Muted - tap to listen</string>
+    <string name="home_calm_me_down">Calm Me Down Now</string>
+    <string name="home_feel_unwell">I Don\'t Feel Good Here</string>
+    <string name="noise_quiet_title">Quiet Environment</string>
+    <string name="noise_quiet_sound">Very low</string>
+    <string name="noise_calm_title">Calm Environment</string>
+    <string name="noise_calm_sound">Low</string>
+    <string name="noise_moderate_title">Lively Environment</string>
+    <string name="noise_moderate_sound">Moderate</string>
+    <string name="noise_loud_title">Loud Environment</string>
+    <string name="noise_loud_sound">High</string>
+    <string name="noise_very_loud_title">Very Loud Environment</string>
+    <string name="noise_very_loud_sound">Very high</string>
+    <string name="noise_sound_format">Sound: %1$s</string>
+    <string name="breathing_idle">Guided Breathing</string>
+    <string name="breathing_in">Breathe in... %1$ds</string>
+    <string name="breathing_hold">Hold... %1$ds</string>
+    <string name="breathing_out">Breathe out... %1$ds</string>
+    <string name="breathing_done">Great job, you did well!</string>
+    <string name="breathing_start">Start breathing exercises</string>
+    <string name="breathing_stop">Stop Breathing Exercises</string>
+    <string name="breathing_exit">I Feel Better (Exit)</string>
+    <string name="soothing_rain">Rain Sounds</string>
+    <string name="soothing_vibration">Gentle Vibration</string>
+    <string name="soothing_start_rain">Start rain sounds</string>
+    <string name="soothing_stop_rain">Stop rain sounds</string>
+    <string name="soothing_start_vibration">Start vibration</string>
+    <string name="soothing_stop_vibration">Stop vibration</string>
+    <string name="location_title">Where do you want to go?</string>
+    <string name="location_off_title">Location is off</string>
+    <string name="location_off_text">Turn it on so the map can find places near you.</string>
+    <string name="location_turn_on">Turn on location</string>
+    <string name="place_library_query">library</string>
+    <string name="place_library_label">Library</string>
+    <string name="place_library_description">Quiet shelves, hardly any noise</string>
+    <string name="place_park_query">park</string>
+    <string name="place_park_label">Park</string>
+    <string name="place_park_description">Fresh air and open space</string>
+    <string name="place_cafe_query">quiet cafe</string>
+    <string name="place_cafe_label">Quiet Cafe</string>
+    <string name="place_cafe_description">A calm corner with a warm drink</string>
+    <string name="place_museum_query">museum</string>
+    <string name="place_museum_label">Museum</string>
+    <string name="place_museum_description">Slow pace and soft footsteps</string>
+    <string name="place_garden_query">botanical garden</string>
+    <string name="place_garden_label">Botanical Garden</string>
+    <string name="place_garden_description">Green paths and gentle sounds</string>
+    <string name="calm_title_1">Take a slow breath</string>
+    <string name="calm_subtitle_1">You are safe. Nothing is needed from you right now.</string>
+    <string name="calm_title_2">You are enough</string>
+    <string name="calm_subtitle_2">Just as you are, right now.</string>
+    <string name="calm_title_3">You are doing well</string>
+    <string name="calm_subtitle_3">Taking a break is a good thing to do.</string>
+    <string name="calm_title_4">This will pass</string>
+    <string name="calm_subtitle_4">Feelings come and go, like waves.</string>
+    <string name="calm_title_5">There is no hurry</string>
+    <string name="calm_subtitle_5">Everything can wait while you rest.</string>
+    <string name="calm_title_6">You are not alone</string>
+    <string name="calm_subtitle_6">It is okay to need a quiet moment.</string>
+    <string name="calm_title_7">Let it be quiet</string>
+    <string name="calm_subtitle_7">You do not have to do anything at all.</string>
+    <string name="calm_title_8">One breath at a time</string>
+    <string name="calm_subtitle_8">That is all that is needed.</string>
+    <string name="calm_title_9">It is okay to pause</string>
+    <string name="calm_subtitle_9">You can slow down at any time.</string>
+    <string name="calm_title_10">You are in control</string>
+    <string name="calm_subtitle_10">You can step away from the noise.</string>
+    <string name="calm_title_11">Be gentle with yourself</string>
+    <string name="calm_subtitle_11">You are doing the best you can.</string>
+    <string name="calm_title_12">Nothing to fix</string>
+    <string name="calm_subtitle_12">Only a moment to rest.</string>
+    <string name="notif_channel_name">Noise monitoring</string>
+    <string name="notif_channel_description">Shown while CalmPulse listens to the noise level in the background</string>
+    <string name="notif_title">CalmPulse is watching over the noise level</string>
+    <string name="notif_text">Sound is measured on your phone only and never recorded.</string>
+    <string name="notif_stop">Stop</string>
+    <string name="notif_alert_channel_name">Loud environment</string>
+    <string name="notif_alert_channel_description">A single, quiet reminder when the noise around you gets loud</string>
+    <string name="notif_alert_title">It is getting loud around you</string>
+    <string name="notif_alert_text">Noise level: %1$s. A quiet break may help.</string>
+    <string name="settings_open">Settings</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_privacy_title">Microphone, location and notifications</string>
+    <string name="settings_privacy_subtitle">How CalmPulse uses them</string>
+    <string name="settings_language_title">Language</string>
+    <string name="language_system">System default</string>
+    <string name="privacy_mic_heading">Microphone</string>
+    <string name="privacy_mic_text">CalmPulse listens only to measure how loud it is around you. The sound is analysed on your phone, in memory, and is never recorded, saved or sent anywhere. The app has no internet access. You can stop listening at any time with the button at the top of the main screen.</string>
+    <string name="privacy_location_heading">Location</string>
+    <string name="privacy_location_text">CalmPulse asks for your approximate location only when you tap “I Don\'t Feel Good Here”. It does not read, save or send where you are. The map app finds places near you with its own location permission. You can say no, and the list of places still opens.</string>
+    <string name="privacy_notif_heading">Notifications</string>
+    <string name="privacy_notif_text">While CalmPulse listens in the background, Android shows a small notification, so you always know the microphone is on. It has a Stop button. When it gets loud around you, the app can send one quiet reminder: no sound, only a short, soft vibration. Notifications are optional, and you can turn them off in your phone\'s settings.</string>
+    <!-- Names of the languages, each written in its own language: not translated. -->
+    <string name="language_name_en" translatable="false">English</string>
+    <string name="language_name_de" translatable="false">Deutsch</string>
+    <string name="language_name_es" translatable="false">Español</string>
+    <string name="language_name_fr" translatable="false">Français</string>
+    <string name="language_name_pl" translatable="false">Polski</string>
+    <string name="language_name_pt" translatable="false">Português</string>
 </resources>

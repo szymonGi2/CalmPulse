@@ -1,5 +1,6 @@
 package com.example.calmpulse
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,12 +13,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import com.example.calmpulse.model.AppLocale
 import com.example.calmpulse.ui.theme.CalmPulseTheme
 import com.example.calmpulse.ui.navigation.CalmPulseNavHost
 import com.example.calmpulse.viewmodel.CalmPulseViewModel
 
 class MainActivity : ComponentActivity() {
     private val viewModel: CalmPulseViewModel by viewModels()
+
+    // Android 12 and older: applies the language chosen in Settings (Android 13+ does it by itself).
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLocale.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

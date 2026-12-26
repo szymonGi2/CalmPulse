@@ -1,34 +1,42 @@
 package com.example.calmpulse.model
 
+import androidx.annotation.StringRes
+import com.example.calmpulse.R
+
 /**
- * What helps the user calm down next to the breathing exercise. [label] is the text on the selector.
+ * What helps the user calm down next to the breathing exercise. [labelRes] is the text on the selector;
+ * [startRes] / [stopRes] are the texts of the start / stop button of that option.
  * [isAvailable] is false for options that are not implemented yet (their start button stays disabled).
  */
-enum class SoothingOption(val label: String, val isAvailable: Boolean) {
-    RAIN("Rain Sounds", isAvailable = true), // looped file res/raw/rain_sound.mp3
-    VIBRATION("Gentle Vibration", isAvailable = true),
+enum class SoothingOption(
+    @StringRes val labelRes: Int,
+    @StringRes val startRes: Int,
+    @StringRes val stopRes: Int,
+    val isAvailable: Boolean,
+) {
+    RAIN(R.string.soothing_rain, R.string.soothing_start_rain, R.string.soothing_stop_rain, isAvailable = true), // looped file res/raw/rain_sound.mp3
+    VIBRATION(R.string.soothing_vibration, R.string.soothing_start_vibration, R.string.soothing_stop_vibration, isAvailable = true),
 }
 
 /**
- * Kinds of quiet places the user can be sent to. [searchQuery] is what Google Maps is asked to search for,
- * [label] is the text on the button. Maps searches around the user's current location, so the results are the
- * nearest ones (the app itself never learns the location - see ADR-022).
+ * Kinds of quiet places the user can be sent to. [queryRes] is the phrase Google Maps is asked to search for
+ * (translated: Maps finds "biblioteka" better than "library" on a Polish phone), [labelRes] is the title of the
+ * card and [descriptionRes] the short line under it. Maps searches around the user's current location, so the
+ * results are the nearest ones (the app itself never learns the location - see ADR-022).
  */
-enum class QuietPlaces(val searchQuery: String, val label: String) {
-    LIBRARY("library", "Library"),
-    PARK("park", "Park"),
-    QUIET_CAFE("quiet cafe", "Quiet Cafe");
-
-    /** Only the search phrase is encoded (a space becomes "%20"), not the whole address. */
-    private val encodedQuery: String
-        get() = searchQuery.percentEncode()
-
-    /** `geo:0,0?q=<query>`: "search near the user" for any map app, Google Maps in our case. */
-    fun getGeo(): String = "geo:0,0?q=$encodedQuery"
-
-    /** The same search as a web address, opened in a browser when no Maps app is installed. */
-    fun getWebUrl(): String = "https://www.google.com/maps/search/?api=1&query=$encodedQuery"
+enum class QuietPlaces(@StringRes val queryRes: Int, @StringRes val labelRes: Int, @StringRes val descriptionRes: Int) {
+    LIBRARY(R.string.place_library_query, R.string.place_library_label, R.string.place_library_description),
+    PARK(R.string.place_park_query, R.string.place_park_label, R.string.place_park_description),
+    QUIET_CAFE(R.string.place_cafe_query, R.string.place_cafe_label, R.string.place_cafe_description),
+    MUSEUM(R.string.place_museum_query, R.string.place_museum_label, R.string.place_museum_description),
+    BOTANICAL_GARDEN(R.string.place_garden_query, R.string.place_garden_label, R.string.place_garden_description),
 }
+
+/** `geo:0,0?q=<query>`: "search near the user" for any map app, Google Maps in our case. Only the phrase is encoded. */
+fun mapsGeoUri(query: String): String = "geo:0,0?q=${query.percentEncode()}"
+
+/** The same search as a web address, opened in a browser when no Maps app is installed. */
+fun mapsWebUrl(query: String): String = "https://www.google.com/maps/search/?api=1&query=${query.percentEncode()}"
 
 /**
  * Percent-encodes a text for a URL (UTF-8, letters, digits and "-._~" stay as they are). Written by hand on purpose:

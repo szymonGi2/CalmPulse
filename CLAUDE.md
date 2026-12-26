@@ -17,6 +17,7 @@ Ultra-prosta, jednoekranowa aplikacja offline pomagająca osobom neuroatypowym (
   - tło: `#181A1B`
   - akcenty: `#8DA399` (szałwiowa zieleń), `#D4A373` (ciepły piaskowy)
 - Brak wykresów i zbędnych liczb.
+- Języki aplikacji: angielski (domyślny), niemiecki, hiszpański, francuski, polski, portugalski — wg języka systemu (ADR-025). Żadnych literalnych tekstów w kodzie: każdy napis to klucz w `res/values/strings.xml` **i** w `values-de/es/fr/pl/pt` (pilnuje tego `LocalizationTest`). Modele trzymają `@StringRes`, nie `String`.
 - Szczegóły: `docs/skills/autism-ux-guidelines.md`, logika czujników: `docs/skills/sensory-logic.md`.
 
 ## Dokumentacja projektu

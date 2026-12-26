@@ -19,13 +19,7 @@ Wymagania produktowe: co aplikacja ma robić z punktu widzenia użytkownika. Dec
 
 | # | Wymaganie | Stan |
 |---|---|---|
-| P1 | Ekran z opisem wykorzystywania danych z mikrofonu. | Do zrobienia |
-| P2 | Ten sam ekran informuje, że aplikacja korzysta także z dostępu do lokalizacji. | Do zrobienia |
+| P1 | Ekran z opisem wykorzystywania danych z mikrofonu. | Zrobione |
+| P2 | Ten sam ekran informuje, że aplikacja korzysta także z dostępu do lokalizacji. | Zrobione |
 
-Propozycja tekstu (po angielsku, jak reszta interfejsu):
-
-> **Microphone** — used to measure how loud it is around you. Sound is never recorded, saved or sent.
->
-> **Location** — asked for only when you look for a quiet place. CalmPulse does not read, save or send where you are. The map app finds places near you with its own location permission.
-
-Do ustalenia: gdzie ekran ma się otwierać (np. mały link „Privacy” na ekranie głównym).
+Ekran: ustawienia → „Mikrofon, lokalizacja i powiadomienia”. Teksty są w `strings.xml` (6 języków).
