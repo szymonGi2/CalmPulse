@@ -1,6 +1,6 @@
 # Postęp prac — CalmPulse
 
-**Aktualny stan:** wersja testowa 0.1.1. Działają: ekran główny z pomiarem hałasu i selektorem czułości, tryb wyciszenia (oddech, deszcz, wibracja), lista cichych miejsc, ustawienia z 6 językami i nasłuch w tle z cichym powiadomieniem. Aplikacja została przetestowana na prawdziwym telefonie.
+**Aktualny stan:** wersja testowa 0.1.0. Działają: ekran główny z pomiarem hałasu i selektorem czułości, tryb wyciszenia (oddech, deszcz, wibracja), lista cichych miejsc, ustawienia z 6 językami i nasłuch w tle z cichym powiadomieniem. Aplikacja została przetestowana na prawdziwym telefonie.
 **Następny krok:** kalibracja `CALIBRATION_OFFSET_DB` i progów dB względem miernika.
 
 ## Checklista MVP

@@ -6,7 +6,7 @@
 
 Dla osób neuroatypowych, w tym w spektrum autyzmu. Działa offline, bez konta i bez reklam.
 
-![Wersja](https://img.shields.io/badge/wersja-0.1.1%20(testowa)-8DA399)
+![Wersja](https://img.shields.io/badge/wersja-0.1.0%20(testowa)-8DA399)
 ![Android](https://img.shields.io/badge/Android-7.0%2B-8DA399)
 ![Kotlin](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-D4A373)
 ![Licencja](https://img.shields.io/badge/licencja-MIT-D4A373)
@@ -66,7 +66,7 @@ Obietnic prywatności pilnują testy (`PrivacyGuardTest`): build się nie powied
 
 ## Stan projektu
 
-To **wersja testowa 0.1.1**.
+To **wersja testowa 0.1.0**.
 
 - Progi w dB są przybliżone i nie zostały skalibrowane względem miernika hałasu.
 - Aplikacja była testowana na prawdziwym telefonie. Dłuższe działanie w tle przy oszczędzaniu baterii nie jest jeszcze potwierdzone.

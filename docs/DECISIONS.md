@@ -220,4 +220,4 @@ Nowe wpisy dopisujemy na końcu, numerując kolejno. Format: Kontekst → Decyzj
 - **Data:** 2026-12-27
 - **Kontekst:** Planowana jest publikacja w Google Play, który nie przyjmuje identyfikatorów `com.example`, a po publikacji identyfikatora nie da się zmienić.
 - **Decyzja:** `applicationId = "io.github.szymongi2.calmpulse"`. Pakiety w kodzie i `namespace` zostają `com.example.calmpulse`, bo sklep ich nie widzi.
-- **Konsekwencje:** Dla telefonu to nowa aplikacja: instaluje się obok wcześniejszej (0.1.0 / 0.1.1 ze starym identyfikatorem), ustawienia się nie przenoszą, starą można odinstalować. Release `v0.1.1` ma jeszcze stary identyfikator.
+- **Konsekwencje:** Dla telefonu to nowa aplikacja: instaluje się obok wcześniejszej (0.1.0 / 0.1.1 ze starym identyfikatorem), ustawienia się nie przenoszą, starą można odinstalować. Release `v0.1.1` ma jeszcze stary identyfikator. Aplikacja nie jest jeszcze zarejestrowana w Google Play Console, więc numeracja pod nowym identyfikatorem zaczyna się od nowa: `versionName` „0.1.0”, `versionCode` 1. Wcześniejsze tagi `v0.1.0` i `v0.1.1` dotyczą wersji ze starym identyfikatorem i zostają bez zmian.
