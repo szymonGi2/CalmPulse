@@ -69,7 +69,7 @@ Obietnic prywatności pilnują testy (`PrivacyGuardTest`): build się nie powied
 To **wersja testowa 0.1.1**.
 
 - Progi w dB są przybliżone i nie zostały skalibrowane względem miernika hałasu.
-- Aplikacja wymaga jeszcze testów na prawdziwych telefonach, zwłaszcza działania w tle.
+- Aplikacja była testowana na prawdziwym telefonie. Dłuższe działanie w tle przy oszczędzaniu baterii nie jest jeszcze potwierdzone.
 - W planach: automatyczny tryb „Nie przeszkadzać” i czujnik światła.
 
 Szczegóły: [postęp prac](docs/PROGRESS.md).

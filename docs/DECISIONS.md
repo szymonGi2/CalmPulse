@@ -207,3 +207,10 @@ Nowe wpisy dopisujemy na końcu, numerując kolejno. Format: Kontekst → Decyzj
 - **Kontekst:** Po polsku „Wstrzymaj... 3 s” nie mieściło się w kole i samo „s” spadało do drugiej linii.
 - **Decyzja:** W fazach oddechu (`BreathingText.Phase`) `BreathingExerciseCircle` trzyma tekst w jednej linii i w razie potrzeby zmniejsza czcionkę (`TextAutoSize`, od 12 sp do rozmiaru `headlineLarge`). Szerokość pola tekstu liczy się od najmniejszego koła, więc czcionka nie zmienia się w trakcie animacji. Pozostałe napisy w kole nadal mogą się łamać.
 - **Konsekwencje:** `BreathingCircleTextUiTest` sprawdza trzy fazy w 6 językach przy małym i dużym kole. Dodano też `README.md` ze zrzutami ekranu w `docs/screenshots/`; po większej zmianie wyglądu trzeba je zrobić od nowa.
+
+## ADR-030: Bez przełącznika „działaj w tle”
+- **Status:** Zaakceptowana (zmienia plan z ADR-008)
+- **Data:** 2026-12-27
+- **Kontekst:** ADR-008 odkładał na później przełącznik „działaj w tle” i jego zapis w DataStore.
+- **Decyzja:** Przełącznika nie będzie. Nasłuch działa w tle, dopóki użytkownik go nie wyłączy przyciskiem wyciszenia albo przyciskiem „Stop” w powiadomieniu.
+- **Konsekwencje:** Jeden przełącznik mniej na prostym ekranie. Pozycja znika z listy zadań w `PROGRESS.md`.

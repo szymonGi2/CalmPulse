@@ -1,7 +1,7 @@
 # Postęp prac — CalmPulse
 
-**Aktualny stan:** Projekt Androida (`CalmPulseApp`) założony, motyw Material 3 gotowy, ekran główny w trakcie (koło zmieniające rozmiar i kolor wg poziomu hałasu, przycisk ratunkowy, przycisk wyciszenia). Pomiar hałasu działa (`SoundMeter`, poziom `NoiseLevel` zmienia się z dB) — do sprawdzenia i skalibrowania na prawdziwym urządzeniu.
-**Następny krok:** test na urządzeniu i kalibracja `CALIBRATION_OFFSET_DB` oraz progów dB; potem tryb wyciszenia.
+**Aktualny stan:** wersja testowa 0.1.1. Działają: ekran główny z pomiarem hałasu i selektorem czułości, tryb wyciszenia (oddech, deszcz, wibracja), lista cichych miejsc, ustawienia z 6 językami i nasłuch w tle z cichym powiadomieniem. Aplikacja została przetestowana na prawdziwym telefonie.
+**Następny krok:** kalibracja `CALIBRATION_OFFSET_DB` i progów dB względem miernika.
 
 ## Checklista MVP
 - [x] 1. Konfiguracja projektu i motywu Material 3 (paleta w `Color.kt`, typografia Roboto w `Type.kt`, motyw ciemny + miękki jasny według ustawienia systemu, ADR-020)
@@ -41,13 +41,14 @@
   - [x] Foreground Service (`NoiseMonitorService`, typ `microphone`, ciche powiadomienie z przyciskiem „Stop”) — nasłuch w tle
   - [x] Opcja `runInBackground` w `CalmPulseUiState` (domyślnie włączona)
   - [x] Jedno łagodne powiadomienie przy głośnym środowisku (`LOUD` i wyżej), kanał `loud_environment`
-  - [ ] Przełącznik „działaj w tle” w UI i zapis w DataStore
+  - Przełącznik „działaj w tle” nie jest potrzebny; nasłuch w tle jest zawsze włączony, gdy aplikacja słucha (ADR-030)
   - [ ] Test w tle na prawdziwym urządzeniu (Android 12+, 14+)
 
 ## Testy
 - [x] Jednostkowe (JVM, 91): `QuietPlacesTest` (adresy `geo:` i przeglądarkowy, kodowanie), `ThemeContrastTest` (kontrast WCAG obu motywów, jasny motyw nie jest biały), `CalmingMessagesTest` (treść uspokajających tekstów: niepuste, unikalne, krótkie, bez wykrzykników i poleceń; `SoothingOption`; stan domyślny), `NoiseLevel`, `LoudAlertPolicy` (w tym symulacja 24 h), matematyka dB `SoundMeter`, strażnik prywatności (`PrivacyGuardTest`: brak uprawnień sieciowych, brak bibliotek sieciowych/analitycznych, brak zapisu na dysk, brak logów, serwis niewyeksportowany)
 - [x] Instrumentalne / UI (Compose, 97, wszystkie przechodzą na emulatorze): `HomeScreenUiTest`, `CalmDownScreenUiTest` (teksty z listy, przyciski start/stop ćwiczenia, wybór i start/stop opcji, cele dotyku ≥ 48 dp), `LocationPermissionUiTest` (kiedy pada pytanie o lokalizację), `NavigationUiTest` (w tym regresja białego ekranu i zmiana tekstu przy każdej wizycie), `SoundMeterInstrumentedTest` (prawdziwy mikrofon, zwalnianie, brak plików), `CalmPulseViewModelInstrumentedTest` (m.in. rotacja tekstów, wibracja/deszcz, licznik oddechu)
-- [ ] Testy na prawdziwym telefonie i w tle (Doze, oszczędzanie baterii), kalibracja dB względem miernika
+- [x] Test na prawdziwym telefonie (wykonany przez właściciela projektu)
+- [ ] Dłuższe działanie w tle (Doze, oszczędzanie baterii) i kalibracja dB względem miernika
 - Uruchamianie: `./gradlew :app:testDebugUnitTest`; UI: `ANDROID_SERIAL=<emulator> ./gradlew :app:connectedDebugAndroidTest` (ustaw serial, żeby nie dotykać telefonu — po testach aplikacja jest odinstalowywana)
 
 ## Zrobione
