@@ -6,6 +6,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+/** The loud / calm episodes on their own: a 70 dB limit and no hold time. */
+private fun LoudAlertPolicy.shouldNotify(level: NoiseLevel, nowMs: Long) =
+    shouldNotify(db = level.minDb + 1f, thresholdDb = 70f, holdMs = 0, nowMs = nowMs)
+
 class LoudAlertPolicyTest {
     private val hold = 30_000L
 

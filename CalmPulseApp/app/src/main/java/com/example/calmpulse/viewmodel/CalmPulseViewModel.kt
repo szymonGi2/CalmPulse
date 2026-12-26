@@ -23,6 +23,8 @@ import com.example.calmpulse.model.QuietPlaces
 import com.example.calmpulse.model.calmingMessages
 import com.example.calmpulse.model.NoiseLevel
 import com.example.calmpulse.model.NoiseMonitor
+import com.example.calmpulse.model.Sensitivity
+import com.example.calmpulse.model.SensitivityStore
 import com.example.calmpulse.model.SoothingOption
 import com.example.calmpulse.model.mapsGeoUri
 import com.example.calmpulse.model.mapsWebUrl
@@ -42,6 +44,8 @@ data class CalmPulseUiState(
     val isListening: Boolean = false,
     /** Keep measuring the noise after the app leaves the screen (Foreground Service with a silent notification). */
     val runInBackground: Boolean = true,
+    /** How early the app warns about noise; chosen on the main screen and remembered. */
+    val sensitivity: Sensitivity = Sensitivity.DEFAULT,
 
     var isBreathing: Boolean = false,
 
@@ -73,6 +77,9 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
     val uiState: StateFlow<CalmPulseUiState> = _uiState.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            SensitivityStore.sensitivity(getApplication()).collect { chosen -> _uiState.update { it.copy(sensitivity = chosen) } }
+        }
         // The measurement itself is done by NoiseMonitorService; the screen only observes the level and state.
         viewModelScope.launch {
             NoiseMonitor.noiseLevel.collect { level -> _uiState.update { it.copy(noiseLevel = level) } }
@@ -92,6 +99,11 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
         NoiseMonitorService.stop(getApplication())
         // Do not wait for the service shutdown to update the UI.
         NoiseMonitor.stop()
+    }
+
+    /** Saves the choice; the screen and the background service pick it up from the store. */
+    fun setSensitivity(sensitivity: Sensitivity) {
+        viewModelScope.launch { SensitivityStore.set(getApplication(), sensitivity) }
     }
 
     fun setRunInBackground(enabled: Boolean) {
@@ -284,7 +296,7 @@ class CalmPulseViewModel(application: Application) : AndroidViewModel(applicatio
 
     /**
      * Opens Google Maps with a search for [place] around the user. Only the search phrase leaves the app; Maps
-     * itself knows where the user is, so this needs no location or network permission.
+     * itself knows where the user is, so the app never reads the location and needs no network permission.
      * Falls back to the browser when there is no Maps app, and does nothing (no crash) when there is no browser.
      */
     fun openQuietPlace(place: QuietPlaces) {

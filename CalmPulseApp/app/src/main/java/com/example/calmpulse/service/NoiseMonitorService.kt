@@ -20,11 +20,15 @@ import com.example.calmpulse.R
 import com.example.calmpulse.model.LoudAlertPolicy
 import com.example.calmpulse.model.NoiseLevel
 import com.example.calmpulse.model.NoiseMonitor
+import com.example.calmpulse.model.Sensitivity
+import com.example.calmpulse.model.SensitivityStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -72,16 +76,21 @@ class NoiseMonitorService : Service() {
     }
 
     /**
-     * Sends ONE gentle notification when the environment becomes loud, and another one only after the environment
-     * has calmed down for [CALM_HOLD_MS] without interruption and then gets loud again (see [LoudAlertPolicy]).
+     * Sends ONE gentle notification when the noise stays above the limit of the chosen [Sensitivity], and another
+     * one only after it has calmed down for [CALM_HOLD_MS] without interruption (see [LoudAlertPolicy]).
      */
     private fun watchLoudness() {
         if (alertJob?.isActive == true) return
 
         val policy = LoudAlertPolicy(CALM_HOLD_MS)
         alertJob = scope.launch {
-            NoiseMonitor.noiseLevel.collect { level ->
-                if (policy.shouldNotify(level, SystemClock.elapsedRealtime())) notifyLoud(level)
+            val sensitivity = SensitivityStore.sensitivity(this@NoiseMonitorService)
+                .stateIn(this, SharingStarted.Eagerly, Sensitivity.DEFAULT)
+            NoiseMonitor.smoothedDb.collect { db ->
+                val chosen = sensitivity.value
+                if (policy.shouldNotify(db, chosen.thresholdDb, chosen.holdMs, SystemClock.elapsedRealtime())) {
+                    notifyLoud(NoiseMonitor.noiseLevel.value)
+                }
             }
         }
     }

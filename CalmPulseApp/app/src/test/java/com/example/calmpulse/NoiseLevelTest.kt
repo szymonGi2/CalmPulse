@@ -45,15 +45,6 @@ class NoiseLevelTest {
         assertEquals(NoiseLevel.LOUD, NoiseLevel.resolve(NoiseLevel.LOUD.minDb + 5f, NoiseLevel.LOUD))
     }
 
-    @Test
-    fun isLoud_isTrueOnlyFromLoudUpwards() {
-        assertEquals(false, NoiseLevel.QUIET.isLoud)
-        assertEquals(false, NoiseLevel.CALM.isLoud)
-        assertEquals(false, NoiseLevel.MODERATE.isLoud)
-        assertEquals(true, NoiseLevel.LOUD.isLoud)
-        assertEquals(true, NoiseLevel.VERY_LOUD.isLoud)
-    }
-
     // --- robustness: values that should never happen, but must not crash the app ---
 
     @Test

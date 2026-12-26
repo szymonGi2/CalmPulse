@@ -7,6 +7,10 @@
     <string name="home_cd_muted">Mudo – toque para ouvir</string>
     <string name="home_calm_me_down">Acalmar agora</string>
     <string name="home_feel_unwell">Não me sinto bem aqui</string>
+    <string name="sensitivity_label">Sensibilidade</string>
+    <string name="sensitivity_low">Baixa</string>
+    <string name="sensitivity_medium">Média</string>
+    <string name="sensitivity_high">Alta</string>
     <string name="noise_quiet_title">Ambiente silencioso</string>
     <string name="noise_quiet_sound">Muito baixo</string>
     <string name="noise_calm_title">Ambiente calmo</string>
@@ -33,6 +37,9 @@
     <string name="soothing_start_vibration">Iniciar vibração</string>
     <string name="soothing_stop_vibration">Parar vibração</string>
     <string name="location_title">Para onde você quer ir?</string>
+    <string name="location_off_title">A localização está desativada</string>
+    <string name="location_off_text">Ative-a para o mapa encontrar lugares perto de você.</string>
+    <string name="location_turn_on">Ativar localização</string>
     <string name="place_library_query">biblioteca</string>
     <string name="place_library_label">Biblioteca</string>
     <string name="place_library_description">Estantes silenciosas, quase sem ruído</string>
@@ -83,12 +90,14 @@
     <string name="notif_alert_text">Nível de ruído: %1$s. Uma pausa tranquila pode ajudar.</string>
     <string name="settings_open">Configurações</string>
     <string name="settings_title">Configurações</string>
-    <string name="settings_privacy_title">Microfone e notificações</string>
+    <string name="settings_privacy_title">Microfone, localização e notificações</string>
     <string name="settings_privacy_subtitle">Como o CalmPulse as usa</string>
     <string name="settings_language_title">Idioma</string>
     <string name="language_system">Padrão do sistema</string>
     <string name="privacy_mic_heading">Microfone</string>
     <string name="privacy_mic_text">O CalmPulse escuta apenas para medir o quanto está barulhento ao seu redor. O som é analisado no seu celular, na memória, e nunca é gravado, salvo ou enviado a lugar nenhum. O app não tem acesso à internet. Você pode parar de escutar a qualquer momento com o botão no topo da tela principal.</string>
+    <string name="privacy_location_heading">Localização</string>
+    <string name="privacy_location_text">O CalmPulse pede sua localização aproximada somente quando você toca em “Não me sinto bem aqui”. Ele não lê, salva nem envia onde você está. O app de mapas encontra lugares perto de você com a própria permissão de localização. Você pode recusar: a lista de lugares abre mesmo assim.</string>
     <string name="privacy_notif_heading">Notificações</string>
     <string name="privacy_notif_text">Enquanto o CalmPulse escuta em segundo plano, o Android mostra uma pequena notificação, para que você sempre saiba que o microfone está ligado. Ela tem um botão Parar. Quando o barulho ao seu redor aumenta, o app pode enviar um único lembrete discreto: sem som, apenas com uma vibração curta e suave. As notificações são opcionais e você pode desativá-las nas configurações do celular.</string>
 </resources>

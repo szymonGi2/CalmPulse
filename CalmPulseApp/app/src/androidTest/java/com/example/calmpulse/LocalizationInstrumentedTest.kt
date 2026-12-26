@@ -157,7 +157,7 @@ class LocalizationInstrumentedTest {
             InLanguage("pl") { SettingsScreen(AppLanguage.POLISH, {}, {}, {}) }
         }
         rule.onNodeWithText("Ustawienia").assertIsDisplayed()
-        rule.onNodeWithText("Mikrofon i powiadomienia").assertIsDisplayed()
+        rule.onNodeWithText("Mikrofon, lokalizacja i powiadomienia").assertIsDisplayed()
         rule.onNodeWithText("Język").assertIsDisplayed()
         rule.onNodeWithText("Język systemu").performScrollTo().assertIsDisplayed()
         rule.onNodeWithText("Deutsch").performScrollTo().assertIsDisplayed() // never translated
@@ -166,7 +166,7 @@ class LocalizationInstrumentedTest {
     @Test
     fun privacyScreen_showsFrench() {
         rule.setContent { InLanguage("fr") { PrivacyInfoScreen(onBack = {}) } }
-        rule.onNodeWithText("Micro et notifications").assertIsDisplayed()
+        rule.onNodeWithText("Micro, position et notifications").assertIsDisplayed()
         rule.onNodeWithText("Microphone").assertIsDisplayed()
         rule.onNodeWithText("Notifications").performScrollTo().assertIsDisplayed()
     }

@@ -10,6 +10,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -37,10 +38,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.calmpulse.R
 import com.example.calmpulse.model.NoiseLevel
+import com.example.calmpulse.model.Sensitivity
 import com.example.calmpulse.ui.theme.CalmPulseTheme
 import com.example.calmpulse.ui.theme.DarkTerracottaInk
 import com.example.calmpulse.ui.theme.calmColors
@@ -69,11 +72,23 @@ fun HomeScreen(
         if (result[Manifest.permission.RECORD_AUDIO] == true) viewModel.startListening()
     }
 
+    // Location is asked for only when the user wants to go to a quiet place (ADR-027). The list opens after any
+    // answer: a refusal must never block the way to it.
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { onFeelUnwellHere() }
+
     HomeContent(
         uiState = uiState,
         onCalmMeDown = onCalmMeDown,
-        onFeelUnwellHere = onFeelUnwellHere,
+        onFeelUnwellHere = {
+            val granted = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) ==
+                PackageManager.PERMISSION_GRANTED
+            if (granted) onFeelUnwellHere()
+            else locationLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        },
         onOpenSettings = onOpenSettings,
+        onSelectSensitivity = viewModel::setSensitivity,
         onToggleListening = {
             when {
                 uiState.isListening -> viewModel.stopListening()
@@ -100,6 +115,7 @@ fun HomeContent(
     onToggleListening: () -> Unit = {},
     onFeelUnwellHere: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
+    onSelectSensitivity: (Sensitivity) -> Unit = {},
 ) {
     Scaffold(
         containerColor = MaterialTheme.calmColors.background,
@@ -207,8 +223,7 @@ fun HomeContent(
                     )
                 }
 
-                // Only the button for now. Later it will open Google Maps with the nearest quiet place
-                // (park, library, quiet cafe) - see the to-do list in docs/PROGRESS.md.
+                // Leads to the list of quiet places (LocationSelectScreen).
                 OutlinedButton(
                     onClick = onFeelUnwellHere,
                     modifier = Modifier
@@ -230,10 +245,20 @@ fun HomeContent(
     ) {
         Column(
             modifier = Modifier.padding(it).fillMaxSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            SensitivityBlob(level = uiState.noiseLevel)
+            // The blob takes the space that is left and gets smaller on short screens.
+            BoxWithConstraints(
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                SensitivityBlob(level = uiState.noiseLevel, size = min(300.dp, min(maxWidth, maxHeight)))
+            }
+            SensitivitySelector(
+                selected = uiState.sensitivity,
+                onSelect = onSelectSensitivity,
+                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 16.dp)
+            )
         }
     }
 }

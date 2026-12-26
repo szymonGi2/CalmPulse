@@ -11,6 +11,10 @@
     <string name="home_cd_muted">Muted - tap to listen</string>
     <string name="home_calm_me_down">Calm Me Down Now</string>
     <string name="home_feel_unwell">I Don\'t Feel Good Here</string>
+    <string name="sensitivity_label">Sensitivity</string>
+    <string name="sensitivity_low">Low</string>
+    <string name="sensitivity_medium">Medium</string>
+    <string name="sensitivity_high">High</string>
     <string name="noise_quiet_title">Quiet Environment</string>
     <string name="noise_quiet_sound">Very low</string>
     <string name="noise_calm_title">Calm Environment</string>
@@ -37,6 +41,9 @@
     <string name="soothing_start_vibration">Start vibration</string>
     <string name="soothing_stop_vibration">Stop vibration</string>
     <string name="location_title">Where do you want to go?</string>
+    <string name="location_off_title">Location is off</string>
+    <string name="location_off_text">Turn it on so the map can find places near you.</string>
+    <string name="location_turn_on">Turn on location</string>
     <string name="place_library_query">library</string>
     <string name="place_library_label">Library</string>
     <string name="place_library_description">Quiet shelves, hardly any noise</string>
@@ -87,12 +94,14 @@
     <string name="notif_alert_text">Noise level: %1$s. A quiet break may help.</string>
     <string name="settings_open">Settings</string>
     <string name="settings_title">Settings</string>
-    <string name="settings_privacy_title">Microphone and notifications</string>
+    <string name="settings_privacy_title">Microphone, location and notifications</string>
     <string name="settings_privacy_subtitle">How CalmPulse uses them</string>
     <string name="settings_language_title">Language</string>
     <string name="language_system">System default</string>
     <string name="privacy_mic_heading">Microphone</string>
     <string name="privacy_mic_text">CalmPulse listens only to measure how loud it is around you. The sound is analysed on your phone, in memory, and is never recorded, saved or sent anywhere. The app has no internet access. You can stop listening at any time with the button at the top of the main screen.</string>
+    <string name="privacy_location_heading">Location</string>
+    <string name="privacy_location_text">CalmPulse asks for your approximate location only when you tap “I Don\'t Feel Good Here”. It does not read, save or send where you are. The map app finds places near you with its own location permission. You can say no, and the list of places still opens.</string>
     <string name="privacy_notif_heading">Notifications</string>
     <string name="privacy_notif_text">While CalmPulse listens in the background, Android shows a small notification, so you always know the microphone is on. It has a Stop button. When it gets loud around you, the app can send one quiet reminder: no sound, only a short, soft vibration. Notifications are optional, and you can turn them off in your phone\'s settings.</string>
     <!-- Names of the languages, each written in its own language: not translated. -->

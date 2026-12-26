@@ -103,16 +103,24 @@ class LocalizationTest {
         val keys = listOf(
             "settings_open", "settings_title", "settings_privacy_title", "settings_privacy_subtitle",
             "settings_language_title", "language_system", "privacy_mic_heading", "privacy_mic_text",
-            "privacy_notif_heading", "privacy_notif_text",
+            "privacy_notif_heading", "privacy_notif_text", "privacy_location_heading", "privacy_location_text",
         )
         all.forEach { (lang, strings) ->
             keys.forEach { assertTrue("$lang/$it missing", strings[it]?.isNotBlank() == true) }
-            // The two paragraphs are about the microphone and the notifications and must stay readable (not a wall of text).
-            listOf("privacy_mic_text", "privacy_notif_text").forEach {
+            // The paragraphs about the microphone, location and notifications and must stay readable (not a wall of text).
+            listOf("privacy_mic_text", "privacy_location_text", "privacy_notif_text").forEach {
                 val text = strings.getValue(it)
                 assertTrue("$lang/$it mentions no CalmPulse or Android", text.contains("CalmPulse") || text.contains("Android"))
                 assertTrue("$lang/$it too long (${text.length})", text.length <= 420)
             }
+        }
+    }
+
+    @Test
+    fun theLocationText_namesTheButtonExactlyAsItIsWritten() {
+        all.forEach { (lang, strings) ->
+            val button = strings.getValue("home_feel_unwell")
+            assertTrue("$lang: the text must quote \"$button\"", strings.getValue("privacy_location_text").contains(button))
         }
     }
 

@@ -41,8 +41,19 @@ class PrivacyGuardTest {
             "android.permission.FOREGROUND_SERVICE_MICROPHONE",
             "android.permission.POST_NOTIFICATIONS",
             "android.permission.VIBRATE", // gentle vibration in quiet mode; no data access
+            "android.permission.ACCESS_COARSE_LOCATION", // for the quiet places; the app never reads it (ADR-027)
         )
         assertEquals("unexpected permissions: ${declaredPermissions - expected}", expected, declaredPermissions)
+    }
+
+    @Test
+    fun sources_neverReadTheLocation() {
+        // The permission is only asked for; finding places is done by the map app (ADR-027).
+        val forbidden = listOf(
+            "requestLocationUpdates", "getLastKnownLocation", "getCurrentLocation", "requestSingleUpdate",
+            "LocationListener",
+        )
+        assertNoneOf(forbidden)
     }
 
     @Test

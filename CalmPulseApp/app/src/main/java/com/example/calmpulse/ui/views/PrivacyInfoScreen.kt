@@ -23,7 +23,7 @@ import com.example.calmpulse.ui.theme.CalmPulseTheme
 import com.example.calmpulse.ui.theme.calmColors
 
 /**
- * Plain-language text about what the app does with the microphone and with notifications. It is only reading
+ * Plain-language text about what the app does with the microphone, location and notifications. It is only reading
  * material (a scrolling column and a way back), so it needs no state.
  */
 @Composable
@@ -52,6 +52,7 @@ fun PrivacyInfoScreen(onBack: () -> Unit) {
                 textAlign = TextAlign.Center
             )
             Section(R.string.privacy_mic_heading, R.string.privacy_mic_text)
+            Section(R.string.privacy_location_heading, R.string.privacy_location_text)
             Section(R.string.privacy_notif_heading, R.string.privacy_notif_text)
         }
     }

@@ -109,6 +109,8 @@ class SettingsScreenUiTest {
         rule.onNodeWithText(str(R.string.settings_privacy_title)).assertIsDisplayed()
         rule.onNodeWithText(str(R.string.privacy_mic_heading)).assertIsDisplayed()
         rule.onNodeWithText(str(R.string.privacy_mic_text)).assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.privacy_location_heading)).performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText(str(R.string.privacy_location_text)).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(str(R.string.privacy_notif_heading)).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(str(R.string.privacy_notif_text)).performScrollTo().assertIsDisplayed()
         rule.onNodeWithText(str(R.string.back)).assertHeightIsAtLeast(48.dp).performClick()
