@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.graphics.Color
 import com.example.calmpulse.R
+import com.example.calmpulse.model.BreathingText
 import com.example.calmpulse.model.SoothingOption
 import com.example.calmpulse.ui.theme.CalmPulseTheme
 import com.example.calmpulse.ui.theme.DarkTerracottaInk
@@ -186,6 +187,7 @@ fun CalmDownScreen(
             ) {
                 BreathingExerciseCircle(
                     text = uiState.circleText.asString(),
+                    singleLine = uiState.circleText is BreathingText.Phase,
                     breathScale = uiState.breathScale,
                     animationMillis = uiState.breathAnimMs
                 )

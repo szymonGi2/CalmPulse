@@ -200,3 +200,10 @@ Nowe wpisy dopisujemy na końcu, numerując kolejno. Format: Kontekst → Decyzj
 - **Kontekst:** Wrażliwość na dźwięk jest bardzo indywidualna, a alert od `LOUD` (70 dB) był taki sam dla wszystkich i reagował od razu.
 - **Decyzja:** Pod blobem jest przełącznik „Sensitivity” Low / Medium / High (jak w makiecie), domyślnie Medium, zapisywany w Jetpack DataStore (`SensitivityStore`, nowa zależność `datastore-preferences`). Progi i czas utrzymania wg `docs/skills/sensory-logic.md`: Low 85 dB / 10 s, Medium 75 dB / 6 s, High 65 dB / 3 s. `LoudAlertPolicy` dostaje każdy wygładzony pomiar (`NoiseMonitor.smoothedDb`), z histerezą 3 dB; nadal jeden alert na epizod i 30 s spokoju przed kolejnym. Czułość nie zmienia bloba ani `NoiseLevel` (ADR-004). Blob zmniejsza się na niskich ekranach.
 - **Konsekwencje:** Przy domyślnym Medium alert przychodzi **później niż dotąd** (75 dB przez 6 s zamiast 70 dB od razu); wcześniejszą reakcję daje High. Wartości dB nie są skalibrowane. Próg światła z tabeli nie jest używany (brak czujnika światła).
+
+## ADR-029: Napis fazy oddechu w jednej linii
+- **Status:** Zaakceptowana
+- **Data:** 2026-12-27
+- **Kontekst:** Po polsku „Wstrzymaj... 3 s” nie mieściło się w kole i samo „s” spadało do drugiej linii.
+- **Decyzja:** W fazach oddechu (`BreathingText.Phase`) `BreathingExerciseCircle` trzyma tekst w jednej linii i w razie potrzeby zmniejsza czcionkę (`TextAutoSize`, od 12 sp do rozmiaru `headlineLarge`). Szerokość pola tekstu liczy się od najmniejszego koła, więc czcionka nie zmienia się w trakcie animacji. Pozostałe napisy w kole nadal mogą się łamać.
+- **Konsekwencje:** `BreathingCircleTextUiTest` sprawdza trzy fazy w 6 językach przy małym i dużym kole. Dodano też `README.md` ze zrzutami ekranu w `docs/screenshots/`; po większej zmianie wyglądu trzeba je zrobić od nowa.

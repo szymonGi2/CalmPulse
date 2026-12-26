@@ -11,8 +11,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.calmpulse.ui.theme.CalmPulseTheme
 import com.example.calmpulse.ui.theme.calmColors
 
@@ -37,6 +39,9 @@ import com.example.calmpulse.ui.theme.calmColors
  *
  * [size] is the diameter of the largest state; the layout always reserves that much space, so nothing around
  * the circles moves while they breathe.
+ *
+ * With [singleLine] (a breathing phase such as "Hold... 3 s") the text stays in one line and gets a smaller font
+ * when a language needs more room, so the seconds never drop to a line of their own.
  */
 @Composable
 fun BreathingExerciseCircle(
@@ -45,6 +50,7 @@ fun BreathingExerciseCircle(
     size: Dp = 300.dp,
     breathScale: Float = 0f,
     animationMillis: Int = 600,
+    singleLine: Boolean = false,
 ) {
     val scale by animateFloatAsState(
         targetValue = breathScale.coerceIn(0f, 1f),
@@ -57,7 +63,7 @@ fun BreathingExerciseCircle(
     // Outer ring diameter: 80% of [size] when empty, 100% when full. Proportions of the rings as in Figma.
     val outer = size * (MIN_SCALE + (1f - MIN_SCALE) * scale)
     val middle = outer * 0.92f
-    val core = outer * 0.80f
+    val core = outer * CORE_RATIO
 
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Box(
@@ -79,20 +85,28 @@ fun BreathingExerciseCircle(
                 .border(1.dp, colors.breathingRim.copy(alpha = 0.6f), CircleShape),
             contentAlignment = Alignment.Center
         ) {
+            val style = MaterialTheme.typography.headlineLarge
             Text(
                 text = text,
-                modifier = Modifier
-                    .widthIn(max = core * 0.8f)
-                    .padding(horizontal = 4.dp),
+                // The width follows the smallest core, not the breathing one, so the font size never changes mid-phase.
+                modifier = Modifier.width(size * MIN_SCALE * CORE_RATIO * TEXT_WIDTH_RATIO),
                 color = colors.textPrimary,
-                style = MaterialTheme.typography.headlineLarge,
-                textAlign = TextAlign.Center
+                style = style,
+                textAlign = TextAlign.Center,
+                maxLines = if (singleLine) 1 else Int.MAX_VALUE,
+                autoSize = if (singleLine) {
+                    TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize)
+                } else {
+                    null
+                }
             )
         }
     }
 }
 
 private const val MIN_SCALE = 0.8f
+private const val CORE_RATIO = 0.8f
+private const val TEXT_WIDTH_RATIO = 0.9f
 
 @Preview(name = "Empty (start / after exhale)", showBackground = true)
 @Preview(name = "Empty, dark", showBackground = true, uiMode = UI_MODE_NIGHT_YES)
@@ -111,7 +125,7 @@ private fun BreathingExerciseCircleEmptyPreview() {
 private fun BreathingExerciseCircleFullPreview() {
     CalmPulseTheme {
         Box(Modifier.background(MaterialTheme.calmColors.background).padding(24.dp), contentAlignment = Alignment.Center) {
-            BreathingExerciseCircle(text = stringResource(R.string.breathing_hold, 4), breathScale = 1f)
+            BreathingExerciseCircle(text = stringResource(R.string.breathing_hold, 4), breathScale = 1f, singleLine = true)
         }
     }
 }
